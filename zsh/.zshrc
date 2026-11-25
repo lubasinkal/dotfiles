@@ -34,9 +34,15 @@ setopt no_beep
 
 export HISTORY_IGNORE="(&|[bf]g|c|clear|history|exit|q|pwd|* --help)"
 
-bindkey -v
-bindkey '^p' history-search-backward
-bindkey '^n' history-search-forward
+# Vim operators and text objects. The plugin initializes on the first prompt,
+# so restore history-search and fzf bindings after it takes over.
+zinit ice depth=1
+zinit light jeffreytse/zsh-vi-mode
+zvm_after_init_commands+=(
+  '(( $+commands[fzf] )) && eval "$(fzf --zsh)" 2>/dev/null'
+  'bindkey "^p" history-search-backward'
+  'bindkey "^n" history-search-forward'
+)
 
 alias c='clear'
 alias reload='exec zsh'
