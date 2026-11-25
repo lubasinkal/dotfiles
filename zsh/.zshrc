@@ -40,6 +40,7 @@ zinit ice depth=1
 zinit light jeffreytse/zsh-vi-mode
 zvm_after_init_commands+=(
   '(( $+commands[fzf] )) && eval "$(fzf --zsh)" 2>/dev/null'
+  'bindkey -M viins "^R" fzf-history-widget'
   'bindkey "^p" history-search-backward'
   'bindkey "^n" history-search-forward'
 )
