@@ -19,6 +19,9 @@
       "headers": {
         "Authorization": "Bearer ${NEON_API_KEY}"
       }
+    },
+"resend": {
+      "url": "https://mcp.resend.com/mcp"
     }
   }
 }

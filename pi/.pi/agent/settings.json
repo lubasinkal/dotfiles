@@ -2,10 +2,10 @@
   "collapseChangelog": true,
   "defaultModel": "hy4-flash-free",
   "defaultProvider": "opencode-go",
-  "defaultThinkingLevel": "high",
+  "defaultThinkingLevel": "medium",
   "enableInstallTelemetry": false,
   "hideThinkingBlock": true,
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.6.0",
   "terminal": {
     "showTerminalProgress": true
   },
