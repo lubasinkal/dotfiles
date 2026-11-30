@@ -27,6 +27,9 @@ bind 'set completion-ignore-case on'
 bind 'set show-all-if-ambiguous on'
 bind 'set colored-stats on'
 
+# pi: use the real dotfiles folder, not the ~/.pi junction (mkdir fails through it).
+export PI_CODING_AGENT_DIR="C:/Users/Nkalolang/dotfiles/pi/.pi/agent"
+
 # Editor (zshrc parity).
 if command -v nvim >/dev/null; then
   export EDITOR=nvim VISUAL=nvim
