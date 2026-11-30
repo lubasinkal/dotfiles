@@ -2,9 +2,10 @@
 // Run: node test-lib.ts (plain node) or bun run test-lib.ts
 import "./test-hooks.ts";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 let pass = 0, fail = 0;
 function ok(name: string, cond: boolean, extra = "") {
@@ -19,14 +20,14 @@ const root = mkdtempSync(join(tmpdir(), "pi-lib-"));
 	mkdirSync(repo, { recursive: true });
 	const git = (args: string[]) => execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd: repo, encoding: "utf8" });
 	git(["init", "-q"]);
-	// Spaces, a quote, a dollar sign and a semicolon: all shell-hostile.
-	const nasty = 'we ird"$x;rm -rf.txt';
+	// Spaces, a quote, a dollar sign and a semicolon: all shell-hostile. Windows forbids quotes in file names.
+	const nasty = process.platform === "win32" ? "we ird$x;rm -rf.txt" : 'we ird"$x;rm -rf.txt';
 	writeFileSync(join(repo, nasty), "one\n");
 	git(["add", nasty]);
 	git(["commit", "-q", "-m", "init"]);
 	writeFileSync(join(repo, nasty), "one\ntwo\n");
 
-	const { diffHunksTool } = await import(join(process.cwd(), "lib", "diff-hunks.ts"));
+	const { diffHunksTool } = await import(pathToFileURL(join(process.cwd(), "lib", "diff-hunks.ts")).href);
 	const run = (paths?: string[]) => diffHunksTool.execute("id", { paths }, undefined, undefined, { cwd: repo });
 	const all = (await run()).content[0].text;
 	ok("diff-hunks finds the change", all.includes("two"), all.slice(0, 200));
@@ -34,7 +35,7 @@ const root = mkdtempSync(join(tmpdir(), "pi-lib-"));
 
 	const scoped = (await run([nasty])).content[0].text;
 	ok("diff-hunks handles a hostile pathspec", scoped.includes("two") && !scoped.startsWith("[exit"), scoped.slice(0, 200));
-	ok("diff-hunks did not delete anything", execFileSync("ls", [repo], { encoding: "utf8" }).includes("we ird"), "file vanished");
+	ok("diff-hunks did not delete anything", readdirSync(repo).includes(nasty), "file vanished");
 
 	// The harness has handed the tool a nested / non-string pathspec before, which
 	// threw "s.replace is not a function" mid-session; both shapes must work.
@@ -52,14 +53,19 @@ const root = mkdtempSync(join(tmpdir(), "pi-lib-"));
 	writeFileSync(join(proj, "a.ts"), "const x: number = 1;\n");
 
 	const eslint = join(proj, "node_modules", ".bin", "eslint");
-	writeFileSync(eslint, `#!/bin/sh\ncat <<'OUT'\n/${proj}/a.ts\n  3:9  error  Unexpected any  @typescript-eslint/no-explicit-any\n  7:1  warning  Unused var  no-unused-vars\n\n✖ 2 problems (1 error, 1 warning)\nOUT\nexit 1\n`);
-	execFileSync("chmod", ["+x", eslint]);
-
 	const tsc = join(proj, "node_modules", ".bin", "tsc");
-	writeFileSync(tsc, `#!/bin/sh\necho "a.ts(3,9): error TS2322: Type 'string' is not assignable to type 'number'." >&2\nexit 2\n`);
-	execFileSync("chmod", ["+x", tsc]);
+	if (process.platform === "win32") {
+		// Windows runs bin shims as .cmd batch files.
+		writeFileSync(`${eslint}.cmd`, `@echo off\r\necho ${proj}\\a.ts\r\necho   3:9  error  Unexpected any  @typescript-eslint/no-explicit-any\r\necho   7:1  warning  Unused var  no-unused-vars\r\necho.\r\necho 2 problems (1 error, 1 warning)\r\nexit /b 1\r\n`);
+		writeFileSync(`${tsc}.cmd`, `@echo off\r\necho a.ts(3,9): error TS2322: Type 'string' is not assignable to type 'number'. 1>&2\r\nexit /b 2\r\n`);
+	} else {
+		writeFileSync(eslint, `#!/bin/sh\ncat <<'OUT'\n/${proj}/a.ts\n  3:9  error  Unexpected any  @typescript-eslint/no-explicit-any\n  7:1  warning  Unused var  no-unused-vars\n\n✖ 2 problems (1 error, 1 warning)\nOUT\nexit 1\n`);
+		execFileSync("chmod", ["+x", eslint]);
+		writeFileSync(tsc, `#!/bin/sh\necho "a.ts(3,9): error TS2322: Type 'string' is not assignable to type 'number'." >&2\nexit 2\n`);
+		execFileSync("chmod", ["+x", tsc]);
+	}
 
-	const { checkTool } = await import(join(process.cwd(), "lib", "check.ts"));
+	const { checkTool } = await import(pathToFileURL(join(process.cwd(), "lib", "check.ts")).href);
 	const run = (scope: string) => checkTool.execute("id", { scope }, undefined, undefined, { cwd: proj });
 
 	const eslintOut = (await run("eslint")).content[0].text;
@@ -83,7 +89,7 @@ const root = mkdtempSync(join(tmpdir(), "pi-lib-"));
 	writeFileSync(join(repo, "lib.ts"), "export function alpha() {}\nexport class Beta {}\nconst noise = 1;\n");
 	git(["add", "."]);
 
-	const { codeIndexTool } = await import(join(process.cwd(), "lib", "code-index.ts"));
+	const { codeIndexTool } = await import(pathToFileURL(join(process.cwd(), "lib", "code-index.ts")).href);
 	const out = (await codeIndexTool.execute("id", { query: "alpha", force: true }, undefined, undefined, { cwd: repo })).content[0].text;
 	ok("code-index finds a function", /function alpha/.test(out), out);
 	const beta = (await codeIndexTool.execute("id", { query: "beta" }, undefined, undefined, { cwd: repo })).content[0].text;

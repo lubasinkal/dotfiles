@@ -19,7 +19,7 @@ function parseTsc(out: string): { errors: string[]; rawCount: number } {
 	const errors: string[] = [];
 	let rawCount = 0;
 	const re = /^(.+?\.(?:ts|tsx|js|jsx|mts|cts))\((\d+),(\d+)\): error (TS\d+): (.*)$/;
-	for (const line of out.split("\n")) {
+	for (const line of out.split(/\r?\n/)) {
 		const m = re.exec(line);
 		if (!m) continue;
 		rawCount++;
@@ -45,7 +45,7 @@ function parseEslint(out: string): { errors: string[]; rawCount: number } {
 	let rawCount = 0;
 	let file = "";
 
-	for (const line of out.split("\n")) {
+	for (const line of out.split(/\r?\n/)) {
 		if (!line.trim()) continue;
 		if (!/^\s/.test(line)) {
 			// Unindented: either a path header or the ✖ summary at the end.

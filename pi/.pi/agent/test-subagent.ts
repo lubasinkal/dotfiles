@@ -4,11 +4,13 @@ import "./test-hooks.ts";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const home = mkdtempSync(join(tmpdir(), "pi-subagent-"));
 const agentDir = join(home, ".pi", "agent", "agents");
 mkdirSync(agentDir, { recursive: true });
 process.env.HOME = home;
+process.env.USERPROFILE = home;
 
 let pass = 0, fail = 0;
 function ok(name: string, cond: boolean, extra = "") {
@@ -25,7 +27,7 @@ writeAgent("array-tools", "name: array-tools\ndescription: yaml array form\ntool
 writeAgent("broken", "name: 42\ndescription: [not, a, string]");
 writeFileSync(join(agentDir, "not-frontmatter.md"), "no frontmatter at all\n");
 
-const { discoverAgents } = await import(join(process.cwd(), "extensions", "subagent", "agents.ts"));
+const { discoverAgents } = await import(pathToFileURL(join(process.cwd(), "extensions", "subagent", "agents.ts")).href);
 const discovery = discoverAgents(home, "user");
 const byName = new Map(discovery.agents.map((a: any) => [a.name, a]));
 
@@ -74,7 +76,7 @@ const mockPi = {
 for (const entry of readdirSync(join(process.cwd(), "extensions"))) {
 	const file = entry.endsWith(".ts") ? entry : join(entry, "index.ts");
 	try {
-		const mod = await import(join(process.cwd(), "extensions", file));
+		const mod = await import(pathToFileURL(join(process.cwd(), "extensions", file)).href);
 		mod.default?.(mockPi);
 	} catch (err) {
 		ok(`extension ${entry} loads for tool discovery`, false, err instanceof Error ? err.message.split("\n")[0] : "");

@@ -4,10 +4,10 @@
 //   "./status-line" -> ./status-line/index.ts   (extensionless directory)
 //   "./capped"      -> ./capped.ts   (extensionless file)
 // Bun and jiti handle this natively; the hook is a no-op there.
-import { registerHooks } from "node:module";
+import * as nodeModule from "node:module";
 
-if (typeof registerHooks === "function") {
-	registerHooks({
+if (typeof (nodeModule as { registerHooks?: unknown }).registerHooks === "function") {
+	(nodeModule as unknown as { registerHooks: (hooks: object) => void }).registerHooks({
 		resolve(spec, ctx, next) {
 			try {
 				return next(spec, ctx);

@@ -47,6 +47,39 @@ export function piEnv(): NodeJS.ProcessEnv {
 	return { ...process.env, PATH: `${binDir}${path.delimiter}${cur}` };
 }
 
+let bashCache: string | undefined;
+
+/**
+ * Bash for commands that need POSIX shell syntax. On Windows that is Git for
+ * Windows' bash, found from `git.exe` on PATH or the default install folders.
+ * System32's bash.exe is the WSL launcher, so it is never used.
+ */
+export function bashShell(): string {
+	if (process.platform !== "win32") return "/bin/bash";
+	if (bashCache) return bashCache;
+	const candidates: string[] = [];
+	try {
+		const gitExes = execSync("where git.exe", { encoding: "utf8", timeout: 5000, stdio: ["ignore", "pipe", "ignore"] });
+		for (const line of gitExes.split(/\r?\n/)) {
+			const exe = line.trim();
+			if (exe) candidates.push(path.join(path.dirname(path.dirname(exe)), "bin", "bash.exe"));
+		}
+	} catch {
+		// git not on PATH; try the default install folders below
+	}
+	const programs = [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Programs")];
+	for (const base of programs) {
+		if (base) candidates.push(path.join(base, "Git", "bin", "bash.exe"));
+	}
+	bashCache = candidates.find((p) => fs.existsSync(p)) ?? "bash";
+	return bashCache;
+}
+
+/** Path as bash should receive it: forward slashes on Windows. */
+export function toBashPath(p: string): string {
+	return process.platform === "win32" ? p.replace(/\\/g, "/") : p;
+}
+
 /** Truncate a string to maxBytes (UTF-8 safe). */
 export function truncate(s: string, maxBytes: number): string {
 	const b = Buffer.from(s, "utf8");
@@ -75,7 +108,7 @@ export function run(
 			encoding: "utf8",
 			timeout: timeoutMs,
 			maxBuffer: 64 * 1024 * 1024,
-			shell: "/bin/bash",
+			shell: bashShell(),
 			env: piEnv(),
 		});
 		return truncate(raw, maxBytes);
@@ -147,9 +180,11 @@ export function gitRoot(cwd: string): string | null {
 /** Find a binary in local node_modules/.bin, then fall back to `which`. */
 export function findBin(cwd: string, name: string): string | null {
 	const local = path.join(cwd, "node_modules", ".bin", name);
-	if (fs.existsSync(local)) return local;
+	const shims = process.platform === "win32" ? [`${local}.cmd`, local] : [local];
+	const found = shims.find((p) => fs.existsSync(p));
+	if (found) return found;
 	try {
-		const out = execSync(`command -v ${name}`, { cwd, encoding: "utf8", timeout: 3000, env: piEnv() }).trim();
+		const out = execSync(`command -v ${name}`, { cwd, encoding: "utf8", timeout: 3000, env: piEnv(), shell: bashShell() }).trim();
 		return out || null;
 	} catch {
 		return null;
