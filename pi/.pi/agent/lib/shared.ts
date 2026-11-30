@@ -55,7 +55,8 @@ let bashCache: string | undefined;
  * System32's bash.exe is the WSL launcher, so it is never used.
  */
 export function bashShell(): string {
-	if (process.platform !== "win32") return "/bin/bash";
+	// Resolved through PATH: /bin/bash is missing on some systems (NixOS, for example).
+	if (process.platform !== "win32") return "bash";
 	if (bashCache) return bashCache;
 	const candidates: string[] = [];
 	try {
