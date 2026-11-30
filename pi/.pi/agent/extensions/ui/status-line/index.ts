@@ -111,14 +111,19 @@ function branchTotals(branch: readonly unknown[]) {
 			c.cost += e.message.usage.cost.total ?? 0;
 		}
 	}
-	// Task counts come from the last task tool result — no coupling to tasktracker.
+	// Task counts come from the last task state on the branch: a task tool result,
+	// or a /tasks panel edit (tasktracker's custom entry). No coupling to tasktracker's code.
 	for (let i = branch.length - 1; i >= 0; i--) {
 		const e = branch[i] as {
 			type: string;
+			customType?: string;
+			data?: { tasks?: { done: boolean }[] };
 			message?: { role: string; toolName?: string; details?: { tasks?: { done: boolean }[] } };
 		};
-		if (e.type !== "message" || e.message?.role !== "toolResult" || e.message.toolName !== "task") continue;
-		const list = e.message.details?.tasks;
+		let list: { done: boolean }[] | undefined;
+		if (e.type === "custom" && e.customType === "tasks-snapshot") list = e.data?.tasks;
+		else if (e.type === "message" && e.message?.role === "toolResult" && e.message.toolName === "task") list = e.message.details?.tasks;
+		else continue;
 		if (!Array.isArray(list)) continue;
 		c.tasks = { done: list.filter((t) => t.done).length, total: list.length, next: nextTask(list)?.text };
 		break;

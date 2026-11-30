@@ -25,12 +25,12 @@ import { randomUUID } from "node:crypto";
 import { closeSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { StringEnum } from "@earendil-works/pi-ai";
 import { Type } from "typebox";
 import type { ExtensionAPI, Theme } from "@earendil-works/pi-coding-agent";
 import { Key, matchesKey, Text, truncateToWidth } from "@earendil-works/pi-tui";
-import { piEnv } from "../../lib/shared.js";
+import { bashShell, piEnv, toBashPath } from "../../lib/shared.js";
 
 // ── Storage ─────────────────────────────────────────────────────────────
 
@@ -89,7 +89,7 @@ function allMetas(): Meta[] {
 
 /** Drop a task's registry files (json, log, exit code). */
 function dropTask(meta: Meta): void {
-	for (const path of [metaPath(meta.id), meta.logPath, meta.exitPath]) {
+	for (const path of [metaPath(meta.id), meta.logPath, meta.exitPath, `${meta.exitPath}.pgid`]) {
 		try {
 			rmSync(path, { force: true });
 		} catch {
@@ -203,17 +203,60 @@ function ownsPid(meta: Meta): boolean {
 	try {
 		cmdline = readFileSync(`/proc/${meta.pid}/cmdline`, "utf8");
 	} catch {
-		return true; // no /proc (non-Linux): trust the pid
+		return true; // no /proc (Windows, macOS): trust the pid
 	}
 	return cmdline.includes(meta.exitPath);
 }
 
-function killGroup(pid: number, signal: NodeJS.Signals): void {
+/**
+ * Stricter check before killing: Windows has no /proc, so read the process's
+ * command line through PowerShell. Too slow for status polling, so only stop uses it.
+ */
+function ownsPidStrict(meta: Meta): boolean {
+	if (process.platform !== "win32") return ownsPid(meta);
 	try {
-		process.kill(-pid, signal);
+		const cmd = `(Get-CimInstance Win32_Process -Filter "ProcessId = ${meta.pid}").CommandLine`;
+		const cmdline = execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", cmd], {
+			encoding: "utf8",
+			timeout: 10_000,
+			windowsHide: true,
+		});
+		return cmdline.includes(toBashPath(meta.exitPath));
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Windows: the wrapper records its Git Bash process group (`<exit>.pgid`). Git Bash
+ * keeps that group across the fork/exec emulation that orphans children from
+ * taskkill /T, so the group is signalled from inside bash.
+ */
+function killGroup(meta: Meta, signal: NodeJS.Signals): void {
+	if (process.platform === "win32") {
+		let pgid: string | undefined;
+		try {
+			pgid = readFileSync(`${meta.exitPath}.pgid`, "utf8").trim() || undefined;
+		} catch {
+			// no group recorded (task predates this, or never started)
+		}
+		if (pgid) {
+			spawnSync(bashShell(), ["-c", `kill -${signal.slice(3)} -- -${pgid} 2>/dev/null`], { stdio: "ignore", windowsHide: true, timeout: 10_000 });
+		}
+		if (signal === "SIGKILL" || !pgid) {
+			try {
+				execFileSync("taskkill", ["/PID", String(meta.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
+			} catch {
+				// already gone
+			}
+		}
+		return;
+	}
+	try {
+		process.kill(-meta.pid, signal);
 	} catch {
 		try {
-			process.kill(pid, signal);
+			process.kill(meta.pid, signal);
 		} catch {
 			// already gone
 		}
@@ -228,12 +271,12 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * without it the task reads as "lost" forever.
  */
 async function stopTask(meta: Meta): Promise<{ ok: boolean; text: string }> {
-	if (!ownsPid(meta)) return { ok: false, text: `${meta.id}: pid ${meta.pid} no longer looks like this task; not killing it` };
+	if (!ownsPidStrict(meta)) return { ok: false, text: `${meta.id}: pid ${meta.pid} no longer looks like this task; not killing it` };
 
-	killGroup(meta.pid, "SIGTERM");
+	killGroup(meta, "SIGTERM");
 	const deadline = Date.now() + STOP_GRACE_MS;
 	while (isAlive(meta.pid) && Date.now() < deadline) await sleep(WAIT_POLL_MS);
-	if (isAlive(meta.pid)) killGroup(meta.pid, "SIGKILL");
+	if (isAlive(meta.pid)) killGroup(meta, "SIGKILL");
 	try {
 		writeFileSync(meta.exitPath, isAlive(meta.pid) ? "137" : "143", "utf8");
 	} catch {
@@ -443,11 +486,12 @@ export default function bg(pi: ExtensionAPI) {
 						// $1 = command, $2 = exit-code file. The subshell keeps `exit N`
 						// inside the command from skipping the exit-code write; eval keeps
 						// quoting and multiline commands intact.
-						const child = spawn("bash", ["-lc", '( eval "$1" ); printf "%s" $? > "$2"', "bg", command, meta.exitPath], {
+						const child = spawn(bashShell(), ["-lc", 'echo $$ > "$2.pgid"; ( eval "$1" ); printf "%s" $? > "$2"', "bg", command, toBashPath(meta.exitPath)], {
 							cwd,
 							detached: true,
 							stdio: ["ignore", fd, fd],
 							env: piEnv(),
+							windowsHide: true,
 						});
 						child.unref();
 						if (!child.pid) return fail("could not spawn process", { action: "start" });

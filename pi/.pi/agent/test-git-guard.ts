@@ -4,12 +4,16 @@ import "./test-hooks.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+// Expected targets are native absolute paths: C:\base on Windows, /base elsewhere.
+const abs = (p: string) => resolve(p);
 
 const handlers: Record<string, ((...a: any[]) => any)[]> = {};
 const pi = { registerTool() {}, registerCommand() {}, on(event: string, h: any) { (handlers[event] ||= []).push(h); } };
 
-const mod = await import(join(process.cwd(), "extensions", "git-guard", "index.ts"));
+const mod = await import(pathToFileURL(join(process.cwd(), "extensions", "git-guard", "index.ts")).href);
 mod.default(pi);
 
 let pass = 0, fail = 0;
@@ -45,11 +49,11 @@ const guard = async (command: string, cwd = repo) => {
 // ── commit target resolution ──────────────────────────────────────
 const { commitTargets } = mod;
 check("plain commit targets cwd", commitTargets("git commit -m x", "/base"), ["/base"]);
-check("cd then commit targets that dir", commitTargets("cd sub && git commit -m x", "/base"), ["/base/sub"]);
-check("quoted cd target", commitTargets('cd "a b" && git commit -m x', "/base"), ["/base/a b"]);
-check("git -C targets that dir", commitTargets("git -C sub commit -m x", "/base"), ["/base/sub"]);
-check("absolute cd target", commitTargets("cd /tmp/x && git commit", "/base"), ["/tmp/x"]);
-check("two commits, two targets", commitTargets("git commit -m a; cd sub && git commit -m b", "/base"), ["/base", "/base/sub"]);
+check("cd then commit targets that dir", commitTargets("cd sub && git commit -m x", "/base"), [abs("/base/sub")]);
+check("quoted cd target", commitTargets('cd "a b" && git commit -m x', "/base"), [abs("/base/a b")]);
+check("git -C targets that dir", commitTargets("git -C sub commit -m x", "/base"), [abs("/base/sub")]);
+check("absolute cd target", commitTargets("cd /tmp/x && git commit", "/base"), [abs("/tmp/x")]);
+check("two commits, two targets", commitTargets("git commit -m a; cd sub && git commit -m b", "/base"), ["/base", abs("/base/sub")]);
 check("no commit, no targets", commitTargets("git status", "/base"), []);
 
 // ── commit detection ───────────────────────────────────────────────

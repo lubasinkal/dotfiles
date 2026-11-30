@@ -124,7 +124,7 @@ function buildIndex(root: string): IndexFile {
 		// run() appends an ellipsis when it cuts output: the index is incomplete.
 		if (raw.endsWith("…") && raw.length >= INDEX_MAX_BYTES - 8) overflow = true;
 
-		for (const line of raw.split("\n")) {
+		for (const line of raw.split(/\r?\n/)) {
 			if (!line || entries.length >= INDEX_MAX_ENTRIES) {
 				if (entries.length >= INDEX_MAX_ENTRIES) overflow = true;
 				break;

@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const root = mkdtempSync(join(tmpdir(), "pi-qg-"));
 const repo = join(root, "repo");
@@ -18,7 +19,7 @@ function ok(name: string, cond: boolean, extra = "") {
 }
 
 const handlers: Record<string, ((...a: any[]) => any)[]> = {};
-const mod = await import(join(process.cwd(), "extensions", "quality-gate", "index.ts"));
+const mod = await import(pathToFileURL(join(process.cwd(), "extensions", "quality-gate", "index.ts")).href);
 mod.default({ registerTool() {}, registerCommand() {}, on(e: string, h: any) { (handlers[e] ||= []).push(h); } });
 
 ok("uses tool_result, not tool_call", !!handlers.tool_result && !handlers.tool_call);

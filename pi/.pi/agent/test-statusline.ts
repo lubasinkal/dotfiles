@@ -4,9 +4,11 @@ import "./test-hooks.ts";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const home = mkdtempSync(join(tmpdir(), "pi-status-"));
 process.env.HOME = home;
+process.env.USERPROFILE = home;
 
 const handlers: Record<string, ((...a: any[]) => any)[]> = {};
 const pi = {
@@ -15,7 +17,7 @@ const pi = {
 	on(e: string, h: any) { (handlers[e] ||= []).push(h); },
 };
 
-const mod = await import(join(process.cwd(), "extensions", "ui", "status-line", "index.ts"));
+const mod = await import(pathToFileURL(join(process.cwd(), "extensions", "ui", "status-line", "index.ts")).href);
 mod.default(pi);
 
 let pass = 0, fail = 0;
@@ -43,7 +45,8 @@ const branch = [
 // One running bg task and one finished one in the on-disk registry.
 const bgDir = join(home, ".pi", "agent", "bg");
 mkdirSync(bgDir, { recursive: true });
-writeFileSync(join(bgDir, "run1.json"), JSON.stringify({ id: "run1", command: "npm run build", startedAt: 1000, pid: 1, exitPath: join(bgDir, "run1.exit") }));
+// pid 1 is init on Linux but does not exist on Windows; this process is alive everywhere.
+writeFileSync(join(bgDir, "run1.json"), JSON.stringify({ id: "run1", command: "npm run build", startedAt: 1000, pid: process.pid, exitPath: join(bgDir, "run1.exit") }));
 writeFileSync(join(bgDir, "done1.json"), JSON.stringify({ id: "done1", command: "npm test", startedAt: 2000, pid: 2, exitPath: join(bgDir, "done1.exit") }));
 writeFileSync(join(bgDir, "done1.exit"), "0");
 // A killed task: no exit file, and the pid is gone. Must not read as running.
@@ -126,6 +129,11 @@ ok("widget shows only context when nothing else is in flight", ctxOnly.length ==
 // ── footer survives a narrow terminal ─────────────────────────────
 ok("narrow footer still renders", footer.render(40).length >= 1);
 ok("narrow footer fits", footer.render(40).every((l: string) => l.length <= 40), JSON.stringify(footer.render(40)));
+
+// ── /tasks panel edits are custom entries; the widget must count them ──
+branch.push({ type: "custom", customType: "tasks-snapshot", data: { tasks: [{ id: 9, text: "panel edit", done: false, priority: "normal" }], nextId: 10, persisted: false } });
+const panelEdit = widget.factory({ requestRender() {} }, theme).render(120).join("\n");
+ok("widget counts a /tasks panel edit", panelEdit.includes("0/1 tasks") && panelEdit.includes("panel edit"), panelEdit);
 
 rmSync(home, { recursive: true, force: true });
 console.log(`\n${pass} passed, ${fail} failed`);

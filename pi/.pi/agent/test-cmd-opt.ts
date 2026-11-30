@@ -2,6 +2,7 @@
 // Run: node test-cmd-opt.ts (plain node) or bun run test-cmd-opt.ts
 import "./test-hooks.ts";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 function makeMockPi() {
 	const handlers: Record<string, ((...a: any[]) => any)[]> = {};
@@ -14,7 +15,7 @@ function makeMockPi() {
 }
 
 const { pi, handlers, tools } = makeMockPi();
-const mod = await import(join(process.cwd(), "extensions", "cmd-opt", "index.ts"));
+const mod = await import(pathToFileURL(join(process.cwd(), "extensions", "cmd-opt", "index.ts")).href);
 mod.default(pi);
 
 let pass = 0, fail = 0;
@@ -125,7 +126,7 @@ ok("capper leaves small output", res === undefined);
 
 // Two independent rewrites on one line must both survive.
 {
-	const { applyRewrites } = await import(join(process.cwd(), "extensions", "cmd-opt", "lint.ts"));
+	const { applyRewrites } = await import(pathToFileURL(join(process.cwd(), "extensions", "cmd-opt", "lint.ts")).href);
 	const one = applyRewrites("command -v node");
 	ok("single rewrite applies", one.cmd === "command -v node", one.cmd);
 	const two = applyRewrites("which node && which npm");
