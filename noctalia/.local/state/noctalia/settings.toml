@@ -190,13 +190,13 @@ wallpaper_scheme = "m3-rainbow"
 transition_on_startup = true
 
     [wallpaper.default]
-    path = "/home/lubasi/Pictures/wp5974548-4k-computer-black-hole-wallpapers.jpg"
+    path = "~/Pictures/wp5974548-4k-computer-black-hole-wallpapers.jpg"
 
     [wallpaper.last]
-    path = "/home/lubasi/Pictures/wp5974548-4k-computer-black-hole-wallpapers.jpg"
+    path = "~/Pictures/wp5974548-4k-computer-black-hole-wallpapers.jpg"
 
     [wallpaper.monitors.eDP-1]
-    path = "/home/lubasi/Pictures/wp5974548-4k-computer-black-hole-wallpapers.jpg"
+    path = "~/Pictures/wp5974548-4k-computer-black-hole-wallpapers.jpg"
 
 [widget.bar]
 type = "noctalia/timer:bar"
