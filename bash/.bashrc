@@ -27,8 +27,12 @@ bind 'set completion-ignore-case on'
 bind 'set show-all-if-ambiguous on'
 bind 'set colored-stats on'
 
-# pi: use the real dotfiles folder, not the ~/.pi junction (mkdir fails through it).
-export PI_CODING_AGENT_DIR="C:/Users/Nkalolang/dotfiles/pi/.pi/agent"
+# pi: use the real dotfiles folder, not the ~/.pi link (mkdir fails through it on Windows).
+# Node needs a Windows path there, so cygpath -m converts it under Git Bash.
+pi_agent_dir="$HOME/dotfiles/pi/.pi/agent"
+if command -v cygpath >/dev/null; then pi_agent_dir="$(cygpath -m "$pi_agent_dir")"; fi
+export PI_CODING_AGENT_DIR="$pi_agent_dir"
+unset pi_agent_dir
 
 # Editor (zshrc parity).
 if command -v nvim >/dev/null; then
