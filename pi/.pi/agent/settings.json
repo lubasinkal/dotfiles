@@ -13,7 +13,8 @@
   "tuiMode": "fullscreen",
   "packages": [
     "npm:pi-web-access",
-    "git:github.com/DietrichGebert/ponytail"
+    "git:github.com/DietrichGebert/ponytail",
+    "https://github.com/cathrynlavery/diagram-design"
   ],
   "warnings": {
     "anthropicExtraUsage": false
