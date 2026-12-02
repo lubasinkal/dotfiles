@@ -1,13 +1,14 @@
 {
   "collapseChangelog": true,
-  "defaultModel": "hy4-flash-free",
-  "defaultProvider": "opencode-go",
+  "defaultModel": "claude-haiku-5-5",
+  "defaultProvider": "anthropic",
   "defaultThinkingLevel": "medium",
   "enableInstallTelemetry": false,
   "hideThinkingBlock": true,
   "lastChangelogVersion": "1.7.0",
   "terminal": {
-    "showTerminalProgress": true
+    "showTerminalProgress": true,
+    "clearOnShrink": true
   },
   "theme": "system",
   "tuiMode": "fullscreen",
