@@ -11,3 +11,7 @@
 /pi/.pi/agent/mcp-auth.json
 /pi/.pi/agent/npm
 /pi/.pi/agent/pi-web-access
+
+# Herdr app — type files it rewrites into every mod folder
+/herdr-app/.config/herdr-app/mods/*/jsconfig.json
+/herdr-app/.config/herdr-app/mods/*/*.d.ts
