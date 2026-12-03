@@ -2,7 +2,7 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { run, props, closeOverlay, focused, home, theme, nextCommand } from "herdr";
+import { run, props, closeOverlay, focused, home, theme, nextCommand, panes } from "herdr";
 
 // tmux display-popup -E: a terminal that closes when the program exits.
 // No folder by default: Herdr inherits the focused pane's and falls back to home if that
@@ -46,7 +46,12 @@ const ROOT = [
   ["enter", "Search scrollback", () => run("terminal.search", {})],
   ["t", "Shell below", () => run("pane.split", { direction: "down" })],
   ["g", "Lazygit", open(["lazygit"])],
-  ["F", "Yazi", open(["yazi"])],
+  ["F", "Yazi (q cds here)", (terminal) => {
+    // In a shell, type the rc files' `y` wrapper so quitting yazi with q changes this shell's folder.
+    const shell = panes().find((p) => p.terminal === terminal)?.program?.shell;
+    if (!shell) return open(["yazi"])();
+    for (const keys of ["y", "enter"]) run("terminal.send_key", { keys, terminal });
+  }],
   ["s", "Switch space", () => run("mod.open", { name: "picker" })],
   ["w", "Switch space", () => run("mod.open", { name: "picker" })],
   ["e", "Sessions…", SESSIONS],
@@ -97,7 +102,7 @@ export default class TmuxPrefix extends View {
       return;
     }
     closeOverlay(props().overlay); // any other key cancels, like tmux
-    action?.();
+    action?.(this.terminal);
   }
 
   render() {
