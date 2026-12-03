@@ -4,9 +4,10 @@ import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { run, props, closeOverlay, focused, home, theme, nextCommand } from "herdr";
 
-const cwd = () => focused()?.cwd ?? undefined;
 // tmux display-popup -E: a terminal that closes when the program exits.
-const open = (argv, folder = cwd()) => () => run("terminal.open", { argv, folder, place: "tab" });
+// No folder by default: Herdr inherits the focused pane's and falls back to home if that
+// one can't be used (an explicit focused().cwd failed on Windows with "directory name is invalid").
+const open = (argv, folder) => () => run("terminal.open", folder ? { argv, folder, place: "tab" } : { argv, place: "tab" });
 const edit = (file) => () => open(["nvim", home() + file], home() + file.replace(/[\\/][^\\/]*$/, ""))();
 
 const DOTFILES = [
