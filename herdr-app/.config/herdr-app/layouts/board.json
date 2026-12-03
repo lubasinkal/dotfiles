@@ -1,0 +1,10 @@
+{
+  "id": "root",
+  "type": "row",
+  "title": "Agent board",
+  "divider": { "width": 1, "color": "border" },
+  "children": [
+    { "id": "board", "type": "block", "size": { "px": 760 }, "min": 360, "content": { "mod": "agent-board" } },
+    { "id": "agent", "type": "block", "content": { "agent": "focused" } }
+  ]
+}

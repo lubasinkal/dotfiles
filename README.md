@@ -10,6 +10,7 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/). Each top-level dire
 | `ghostty/` | `.config/ghostty/` — terminal emulator config + theme |
 | `git/` | `.gitconfig` |
 | `herdr/` | `.config/herdr/config.toml` — agent multiplexer config |
+| `herdr-app/` | `.config/herdr-app/` — Herdr app: tmux-style `Ctrl-b` prefix keys, agent board layout + mods |
 | `niri/` | `.config/niri/config.kdl` — Wayland compositor config |
 | `nvim/` | `.config/nvim/` — Neovim config (git submodule → [lubasinkal/nvim](https://github.com/lubasinkal/nvim)) |
 | `opencode/` | `.config/opencode/opencode.json` — global opencode config (MCP servers, LSP) |
