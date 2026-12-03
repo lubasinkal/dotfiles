@@ -2,7 +2,7 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { run, props, closeOverlay, focused, home, theme } from "herdr";
+import { run, props, closeOverlay, focused, home, theme, nextCommand } from "herdr";
 
 const cwd = () => focused()?.cwd ?? undefined;
 // tmux display-popup -E: a terminal that closes when the program exits.
@@ -51,7 +51,7 @@ const ROOT = [
   ["e", "Sessions…", SESSIONS],
   ["D", "Dotfiles…", DOTFILES],
   ["?", "Help", () => run("app.help", {})],
-  ["ctrl-b", "Send ctrl-b", () => run("terminal.send_key", { keys: "ctrl-b" })],
+  ["ctrl-b", "Send ctrl-b", null], // handled by passthrough()
 ];
 
 // What a key event means as a menu key: "F", "|", "enter", "ctrl-b".
@@ -72,10 +72,22 @@ export default class TmuxPrefix extends View {
     this.title = "Prefix";
     this.handle = cx.focus_handle();
     this.handle.focus();
+    this.terminal = focused()?.terminal; // the pane ctrl-b was pressed in
+    // The second ctrl-b arrives here via keys.json's "mod:tmux-prefix" section,
+    // since the global ctrl-b would just toggle this popup closed.
+    cx.spawn(async () => {
+      for (;;) if ((await nextCommand()) === "passthrough") this.passthrough();
+    });
+  }
+
+  passthrough() {
+    closeOverlay(props().overlay);
+    if (this.terminal) run("terminal.send_key", { keys: "ctrl-b", terminal: this.terminal });
   }
 
   press(e, cx) {
     if (e.key === "escape" || ["shift", "control", "alt"].includes(e.key)) return;
+    if (keyName(e) === "ctrl-b") return this.passthrough();
     const action = find(this.menu, keyName(e));
     if (Array.isArray(action)) {
       this.menu = action;
