@@ -48,7 +48,10 @@ const ROOT = [
   ["g", "Lazygit", open(["lazygit"])],
   ["F", "Yazi (q cds here)", (terminal) => {
     // In a shell, type the rc files' `y` wrapper so quitting yazi with q changes this shell's folder.
-    const shell = panes().find((p) => p.terminal === terminal)?.program?.shell;
+    const p = panes().find((p) => p.terminal === terminal);
+    // Inside tmux, its title "session:window:name" names the active pane's program (verse:2:zsh).
+    // shortcut: relies on tmux's default set-titles-string + automatic-rename; widen if titles change.
+    const shell = p?.program?.shell || (p?.program?.key === "tmux" && /^[^:]*:\d+:(zsh|bash|fish|sh)\b/.test(p.title));
     if (!shell) return open(["yazi"])();
     for (const keys of ["y", "enter"]) run("terminal.send_key", { keys, terminal });
   }],
