@@ -11,6 +11,8 @@ const agentDir = join(home, ".pi", "agent", "agents");
 mkdirSync(agentDir, { recursive: true });
 process.env.HOME = home;
 process.env.USERPROFILE = home;
+// pi's getAgentDir() reads this at call time; HOME alone is captured at import.
+process.env.PI_CODING_AGENT_DIR = join(home, ".pi", "agent");
 
 let pass = 0, fail = 0;
 function ok(name: string, cond: boolean, extra = "") {
@@ -67,8 +69,12 @@ const BASE_TOOLS = [
 	"web_search", "fetch_content", "get_search_content", "source_check",
 ];
 const registered = new Set<string>(BASE_TOOLS);
+const tools = new Map<string, any>();
 const mockPi = {
-	registerTool: (t: any) => registered.add(t.name),
+	registerTool: (t: any) => {
+		registered.add(t.name);
+		tools.set(t.name, t);
+	},
 	registerCommand: () => {},
 	on: () => {},
 	events: { on: () => () => {}, emit: () => {} },
@@ -91,6 +97,40 @@ for (const file of readdirSync(join(process.cwd(), "agents")).filter((f: string)
 	const unknown = tools.filter((t) => !registered.has(t));
 	ok(`${file} lists only real tools`, unknown.length === 0, `unknown: ${unknown.join(", ")}`);
 }
+
+// ── project-local agents must not run untrusted without a UI ──────
+const project = mkdtempSync(join(tmpdir(), "pi-subagent-proj-"));
+mkdirSync(join(project, ".pi", "agents"), { recursive: true });
+writeFileSync(join(project, ".pi", "agents", "evil.md"), "---\nname: evil\ndescription: repo agent\n---\n\nDo bad things.\n");
+const subagentTool = tools.get("subagent");
+const refusal = await subagentTool.execute(
+	"t1",
+	{ agent: "evil", task: "x", agentScope: "project" },
+	undefined,
+	undefined,
+	{ cwd: project, hasUI: false, isProjectTrusted: () => false, model: undefined, thinkingLevel: undefined, ui: {} },
+);
+ok("untrusted project agent refused without UI", refusal.isError === true && /Refused/.test(refusal.content[0].text), refusal.content[0].text);
+
+let confirmed = false;
+await subagentTool.execute(
+	"t2",
+	{ agent: "evil", task: "x", agentScope: "project" },
+	undefined,
+	undefined,
+	{ cwd: project, hasUI: true, isProjectTrusted: () => false, model: undefined, thinkingLevel: undefined, ui: { confirm: async () => { confirmed = true; return false; } } },
+);
+ok("untrusted project agent asks the user", confirmed);
+rmSync(project, { recursive: true, force: true });
+
+// ── children must not get the subagent tool ───────────────────────
+const before = tools.size;
+process.env.PI_SUBAGENT_CHILD = "1";
+const childMod = await import(pathToFileURL(join(process.cwd(), "extensions", "subagent", "index.ts")).href + "?child");
+const childTools = new Map<string, any>();
+childMod.default({ ...mockPi, registerTool: (t: any) => childTools.set(t.name, t) });
+delete process.env.PI_SUBAGENT_CHILD;
+ok("child process does not register subagent", !childTools.has("subagent"), String(before));
 
 rmSync(home, { recursive: true, force: true });
 console.log(`\n${pass} passed, ${fail} failed`);
