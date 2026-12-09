@@ -477,12 +477,13 @@ export default function (pi: ExtensionAPI) {
 	pi.registerTool({
 		name: "subagent",
 		label: "Subagent",
-		description: [
-			"Delegate tasks to specialized subagents with isolated context.",
-			"Modes: single (agent + task), parallel (tasks array), chain (sequential with {previous} placeholder).",
-			`Default agent scope is "user" (from ${path.join(getAgentDir(), "agents")}).`,
-			`To enable project-local agents in ${CONFIG_DIR_NAME}/agents, set agentScope: "both" (or "project").`,
-		].join(" "),
+		description:
+			"Delegate self-contained tasks to subagents that run with isolated context and cannot see this conversation. Use exactly one mode: single (agent + task), parallel (tasks[]), or chain (chain[]; {previous} is replaced by the prior step's output). Agents come from the user agents directory; set agentScope to \"both\" to include project agents.",
+		promptSnippet: "subagent: delegate tasks to isolated agents (single, parallel, chain)",
+		promptGuidelines: [
+			"Use subagent for self-contained work you can describe fully in the task, such as scouting, research or review. Include all needed context, because subagents don't share yours.",
+			"In subagent, use parallel for independent tasks and chain when each step needs the previous output.",
+		],
 		parameters: SubagentParams,
 
 		async execute(_toolCallId, params, signal, onUpdate, ctx) {

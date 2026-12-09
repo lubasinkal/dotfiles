@@ -453,13 +453,12 @@ export default function bg(pi: ExtensionAPI) {
 		name: "bg",
 		label: "Background task",
 		description:
-			"Run and poll shell commands in the background. Use for anything slow: full test suites, builds, installs, dev servers. Actions: start (command, cwd) → id; list; output (id, lines); wait (id, timeout); stop (id — a unique prefix is enough, omit id to stop every running task); clean (drop finished tasks).\n\nTasks run detached in their own process group: they keep running after the turn ends and after pi exits, and are visible to subagents through the shared on-disk registry. Stopping is explicit (stop), so clean up servers you no longer need.",
-		promptSnippet: "bg: background shell tasks — start/list/output/wait/stop for slow commands",
+			"Run shell commands in the background and poll them. Actions: start (command, cwd) returns an id; list; output (id, lines); wait (id, timeout); stop (id, or omit to stop all); clean (remove finished). Tasks outlive the turn and pi, and any subagent can see them.",
+		promptSnippet: "bg: background shell tasks (start/list/output/wait/stop/clean)",
 		promptGuidelines: [
-			"Use bg instead of bash for commands likely to take more than ~60 seconds: installs, full test suites, large builds, watch modes, dev servers.",
-			"bg start returns at once: keep doing independent work and check progress with bg output. Use bg wait only when nothing else is left to do.",
-			"Always bg stop servers and watchers when done — they outlive the session by design. `bg stop` with no id kills every running task at once.",
-			"bg task state is on disk under ~/.pi/agent/bg/, so a subagent can bg list/output the parent's tasks.",
+			"Use bg instead of bash for commands that may take over ~60s: installs, test suites, builds, dev servers, watchers.",
+			"bg start returns immediately; do other work, then check with bg output. Use bg wait only when nothing else is left.",
+			"Run bg stop on servers and watchers when done.",
 		],
 		parameters: BgParams,
 
