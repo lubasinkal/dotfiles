@@ -1,7 +1,7 @@
 ---
 name: research
 description: External research. Returns URL-cited facts on docs, APIs, versions, and examples.
-tools: web_search, fetch_content, get_search_content, read, fd, snippet
+tools: web_search, fetch_content, get_search_content, read, bash
 thinking: low
 ---
 

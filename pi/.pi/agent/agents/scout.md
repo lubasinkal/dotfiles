@@ -1,7 +1,7 @@
 ---
 name: scout
 description: Recon. Locates relevant code and reports file:line findings. Read-only, no design or critique.
-tools: read, fd, snippet, code-index, files-changed, diff-hunks
+tools: read, bash, code-index, files-changed, diff-hunks
 thinking: low
 ---
 

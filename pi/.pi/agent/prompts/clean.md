@@ -2,7 +2,7 @@
 description: Find and remove dead code
 argument-hint: "[path]"
 ---
-Target: ${@:-the whole repo}. Find with `snippet`, `code-index`, `fd`:
+Target: ${@:-the whole repo}. Find with `rg`, `code-index`, `fd` via bash:
 
 1. Unused imports, parameters, exports, files, and stale references.
 2. Remove each completely — definition, call sites, tests, docs. One `edit` per logical change.
