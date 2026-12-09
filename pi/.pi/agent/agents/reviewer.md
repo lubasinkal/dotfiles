@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Reviews a change for bugs, security, and maintainability. Read-only.
-tools: read, bash, fd, snippet, code-index, diff-hunks, files-changed
+tools: read, bash, code-index, diff-hunks, files-changed
 thinking: high
 ---
 
