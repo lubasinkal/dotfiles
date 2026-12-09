@@ -20,13 +20,3 @@ export interface LintFlag {
 	replacement?: string;
 	savings: number;
 }
-
-export interface Stats {
-	linted: number;
-	rewritten: number;
-	blocked: number;
-	hinted: number;
-	charsSaved: number;
-	resultsCapped: number;
-	lastBlockReason: string;
-}

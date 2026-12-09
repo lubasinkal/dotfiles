@@ -7,14 +7,13 @@ to this directory (`~/dotfiles/pi/.pi`) — edit here, `stow pi` is skipped.
 
 | Path | What |
 |---|---|
-| `agent/AGENTS.md` | Harness rules: scope, safety, tool discipline, verification, subagent roster |
-| `agent/agents/` | Subagent system prompts: `scout`, `planner`, `worker`, `reviewer`, `research` |
-| `agent/prompts/` | Slash commands: `check`, `clean`, `commit`, `implement`, `plan`, `review`, `verify` |
+| `agent/agents/` | Subagent system prompts: `scout`, `reviewer`, `research` |
+| `agent/prompts/` | Slash commands: `clean`, `commit`, `review`, `verify` |
 | `agent/extensions/` | User extensions (below) |
 | `agent/lib/` | Tool implementations that `token-tools/` registers |
 | `agent/bin/` | Bundled `fd`, `rg`, and the `pi` launcher |
 
-Prompt build order: base → `AGENTS.md` → tool snippets → guidelines → skills
+Prompt build order: base → tool snippets → guidelines → skills
 (on demand) → `before_agent_start` hooks.
 
 ## Extensions
@@ -23,7 +22,7 @@ Prompt build order: base → `AGENTS.md` → tool snippets → guidelines → sk
 |---|---|---|
 | `ask-user/` | TUI multiple-choice picker | `ask_user` |
 | `bg/` | Detached background shell tasks; registry on disk so subagents see them | `bg` |
-| `cmd-opt/` | Lints, rewrites, blocks and caps bash commands; nudges long runs toward `bg` | `lint-cmd`, `cmd-stats` |
+| `cmd-opt/` | Blocks dangerous bash commands, applies safe rewrites, caps oversized output | (hook) |
 | `file-search/` | `fd` with truncation and a temp file for full output | `fd` |
 | `git-guard/` | Blocks `git commit` when secrets, `.env`/key files, `.only` or `debugger` are staged | (hook) |
 | `quality-gate/` | After a successful edit, warns about `.only`, `debugger`, `@ts-ignore`, `console.log` in added lines | (hook) |

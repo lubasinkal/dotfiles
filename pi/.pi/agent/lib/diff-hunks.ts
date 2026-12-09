@@ -29,7 +29,7 @@ export const diffHunksTool = defineTool({
 	promptSnippet: "diff-hunks: uncommitted changes as hunks (working tree / staged, N context lines)",
 	promptGuidelines: [
 		"Use diff-hunks to review uncommitted changes instead of raw git diff or full-file reads.",
-		"Snapshot first with files-changed, then request hunks only for the changed paths via paths=.",
+		"No need to call files-changed first; use paths= to limit large diffs. Untracked files are not included.",
 		"staged=true for the staged index; default covers the working tree.",
 		"Stop when hunks cover all changed paths; escalate to read only when you need context beyond the hunk window.",
 	],

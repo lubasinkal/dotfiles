@@ -73,14 +73,14 @@ export const RULES: Rule[] = [
 		id: "rg-bare",
 		severity: "hint",
 		re: /(?:^|[|;&]\s*)\brg\b|\brg\b[^\n]*\|\s*head\b/,
-		message: "for code search prefer the snippet tool; else use the rg TOOL with path/glob/limit params — its output is capped so drop '| head' (AGENTS.md)",
+		message: "for code search prefer the snippet tool; else rg is fine, but drop '| head' — output is already capped",
 		savings: 900,
 	},
 	{
 		id: "grep-bare",
 		severity: "hint",
 		re: /(?:^|[|;&]\s*)\bgrep\b|\bgrep\s+[^\n]*-(?:r|R)[^\n]/,
-		message: "use the snippet tool over grep/grep -r — capped, match-centered, gitignore-aware, smart-case (AGENTS.md)",
+		message: "use the snippet tool over grep/grep -r — capped, match-centered, gitignore-aware, smart-case",
 		savings: 600,
 	},
 	{
@@ -143,7 +143,7 @@ export const RULES: Rule[] = [
 		id: "long-chain",
 		severity: "hint",
 		re: /&&[\s\S]*&&|\|\|[\s\S]*\|\||(?:[^|]*\|){4,}/,
-		message: "long chained bash — split into separate bash calls or dedicated tools (fd/rg/snippet/read); one command per call, single pipe max for aggregation (AGENTS.md)",
+		message: "long chained bash — split into separate bash calls or dedicated tools (fd/rg/snippet/read); one command per call, single pipe max for aggregation",
 		savings: 500,
 	},
 ];
