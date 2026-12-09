@@ -21,8 +21,7 @@ export const filesChangedTool = defineTool({
 	promptGuidelines: [
 		"Use files-changed to check repo state instead of separate git commands (status, branch, diff --stat).",
 		"Use it at task start and before commits to confirm scope.",
-		"For actual hunks, follow up with diff-hunks (paths= to limit scope).",
-		"Stop at the snapshot unless you need hunks or file contents.",
+		"The snapshot lists every changed and untracked file; call diff-hunks only if you need the actual hunks.",
 	],
 	parameters: Type.Object({}),
 	async execute(_id, _params, _sig, _onUpdate, ctx) {
@@ -35,8 +34,12 @@ export const filesChangedTool = defineTool({
 		if (staged.trim()) parts.push(`\nstaged:\n${staged}`);
 		if (unstaged.trim()) parts.push(`\nunstaged:\n${unstaged}`);
 		if (untracked.trim()) {
-			const untrackedFiles = untracked.split("\n").filter((l) => l.startsWith("??")).length;
-			if (untrackedFiles > 0) parts.push(`\n${untrackedFiles} untracked file(s)`);
+			const untrackedFiles = untracked.split("\n").filter((l) => l.startsWith("??")).map((l) => l.slice(3));
+			if (untrackedFiles.length > 0) {
+				const shown = untrackedFiles.slice(0, 15).join("\n  ");
+				const more = untrackedFiles.length > 15 ? `\n  … +${untrackedFiles.length - 15} more` : "";
+				parts.push(`\nuntracked (${untrackedFiles.length}):\n  ${shown}${more}`);
+			}
 		}
 		if (parts.length === 1) parts.push("\nnothing changed");
 

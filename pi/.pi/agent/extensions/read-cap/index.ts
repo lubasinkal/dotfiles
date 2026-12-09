@@ -6,10 +6,9 @@
  *
  * Rationale:
  * - The built-in read returns up to 2000 lines/50KB — huge context cost
- * - Most analysis can be done with 150 lines or less
+ * - Most analysis can be done with 250 lines or less
  * - For larger files, the model should use offset/limit to read in chunks,
- *   or use ctx_execute_file (which processes data in a sandbox without
- *   sending raw bytes to the LLM)
+ *   or search with snippet
  *
  * When a read is clamped, a truncation notice is appended so the model knows
  * to continue with offset= instead of assuming it saw the whole file.
