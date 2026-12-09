@@ -1,11 +1,10 @@
 /**
  * checkpoint — snapshot the working tree before the agent's first mutating
- * tool call of a run, and `/undo` to restore it.
+ * tool call of a run, for manual recovery (git diff <ref>; see refs/pi-checkpoints/).
  *
  * Snapshots are commits under refs/pi-checkpoints/ built with a throwaway
  * index, so the real index, branches and stash are never touched. Untracked
- * (non-ignored) files are included. Restoring also deletes files the agent
- * added since. The newest KEEP checkpoints are retained.
+ * (non-ignored) files are included. The newest KEEP checkpoints are retained.
  *
  * Bypass: PI_CHECKPOINT=off.
  */
@@ -72,28 +71,6 @@ function prune(cwd: string) {
 	for (const ref of refs(cwd).slice(KEEP)) git(cwd, ["update-ref", "-d", ref]);
 }
 
-/** Restore the newest checkpoint; returns a summary or throws. */
-export function restoreLatest(cwd: string): string {
-	const [ref] = refs(cwd);
-	if (!ref) throw new Error("no checkpoints");
-	const top = git(cwd, ["rev-parse", "--show-toplevel"]);
-	const now = snapshotTree(cwd);
-	const added = git(top, ["diff-tree", "-r", "--name-only", "--diff-filter=A", "--no-renames", ref, now])
-		.split("\n")
-		.filter(Boolean);
-	const dir = mkdtempSync(join(tmpdir(), "pi-cp-"));
-	try {
-		const env = { GIT_INDEX_FILE: join(dir, "index") };
-		git(top, ["read-tree", ref], env);
-		git(top, ["checkout-index", "-a", "-f"], env);
-	} finally {
-		rmSync(dir, { recursive: true, force: true });
-	}
-	for (const f of added) rmSync(join(top, f), { force: true });
-	git(cwd, ["update-ref", "-d", ref]);
-	return `restored ${ref.slice(REF_PREFIX.length)}; removed ${added.length} added file(s)`;
-}
-
 export default function (pi: ExtensionAPI) {
 	let taken = false;
 
@@ -105,16 +82,5 @@ export default function (pi: ExtensionAPI) {
 		if (process.env.PI_CHECKPOINT === "off" || taken || !MUTATING.has(event.toolName)) return;
 		taken = true;
 		createCheckpoint(ctx.cwd, `pi checkpoint before ${event.toolName}`);
-	});
-
-	pi.registerCommand("undo", {
-		description: "Restore the working tree to the last pre-edit checkpoint",
-		handler: async (_args, ctx) => {
-			try {
-				ctx.ui.notify(`undo: ${restoreLatest(ctx.cwd)}`, "info");
-			} catch (err) {
-				ctx.ui.notify(`undo failed: ${(err as Error).message.split("\n")[0]}`, "error");
-			}
-		},
 	});
 }
