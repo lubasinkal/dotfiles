@@ -174,13 +174,11 @@ export const codeIndexTool = defineTool({
 	name: "code-index",
 	label: "Code index",
 	description:
-		"Find where a symbol is defined: name → file:line from a cached per-project index (rebuilt on change).",
-	promptSnippet: "code-index: symbol map (name → file:line), rebuilt on change",
+		"Find where a symbol is defined (name → file:line) using a cached project index. Matches symbol names only, not file contents. An empty query returns a per-kind summary.",
+	promptSnippet: "code-index: find symbol definitions by name",
 	promptGuidelines: [
-		"Use code-index when you know (or partially know) a symbol name and need its definition location.",
-		"Empty query returns a per-kind summary — use it to orient in an unfamiliar repo.",
-		"Name-based only: use snippet for content search (strings, patterns, references).",
-		"If the index looks stale, pass force=true to rebuild once; retry a stale hit before reading the whole file.",
+		"Use code-index to locate a function, class or type by name.",
+		"If code-index results look stale, retry once with force=true.",
 	],
 	parameters: Type.Object({
 		query: Type.Optional(Type.String({ description: "Substring to filter symbol names (empty = summary only)" })),

@@ -16,12 +16,10 @@ export const filesChangedTool = defineTool({
 	name: "files-changed",
 	label: "Files changed",
 	description:
-		"One-call repo snapshot: branch, git status --short, diff --stat (staged + unstaged).",
-	promptSnippet: "files-changed: repo snapshot (branch, status --short, diff --stat) in one call",
+		"Show the current branch plus staged, unstaged and untracked changes in one call.",
+	promptSnippet: "files-changed: branch and change summary",
 	promptGuidelines: [
-		"Use files-changed to check repo state instead of separate git commands (status, branch, diff --stat).",
-		"Use it at task start and before commits to confirm scope.",
-		"The snapshot lists every changed and untracked file; call diff-hunks only if you need the actual hunks.",
+		"Use files-changed instead of separate git status/branch/diff --stat commands; use diff-hunks for the actual hunks.",
 	],
 	parameters: Type.Object({}),
 	async execute(_id, _params, _sig, _onUpdate, ctx) {

@@ -88,12 +88,10 @@ export default function askUser(pi: ExtensionAPI) {
     name: "ask_user",
     label: "Ask User",
     description:
-      "Ask the user a single multiple-choice question (2-5 options). A free-form 'write my own answer' option is always added automatically, and the user may dismiss the question without answering. Ask exactly one question per call.",
-    promptSnippet:
-      "Ask the user a multiple-choice question (2-5 options plus a free-form answer)",
+      "Ask the user one multiple-choice question (2-5 options). A free-form answer option is added automatically. The user may dismiss it without answering.",
+    promptSnippet: "ask_user: ask one multiple-choice question",
     promptGuidelines: [
-      "When asking the user a question whose likely answers can be enumerated, use the ask_user tool instead of asking in plain text.",
-      "Ask one question per ask_user call; ask follow-up questions in subsequent calls.",
+      "Use ask_user instead of plain text when the likely answers can be listed. Ask one question per call.",
     ],
     parameters: AskUserParams,
     executionMode: "sequential",

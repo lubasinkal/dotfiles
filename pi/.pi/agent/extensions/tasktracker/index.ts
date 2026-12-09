@@ -302,14 +302,12 @@ export default function tasktracker(pi: ExtensionAPI) {
 		name: "task",
 		label: "Task",
 		description:
-			"Manage a task list. Actions: add (text, priority), list, done (id), reopen (id), remove (id), edit (id, text, priority, note), clear, persist (true|false). Use for multi-step work: add the steps, then mark them done as you go.",
-		promptSnippet: "task: task list (add/list/done/edit/clear) for multi-step work",
+			"Manage a task list. Actions: add (text, priority high|normal|low), list, done (id), reopen (id), remove (id), edit (id, text, priority, note), clear, persist (true saves the list for new sessions).",
+		promptSnippet: "task: task list for multi-step work",
 		promptGuidelines: [
-			"For work with three or more steps, add the steps with `task` before starting and mark each done as it completes.",
-			"Keep task text short and action-shaped; put detail in `note` via edit.",
-			"Mark a task done as soon as its work is finished, in the same turn, before moving on.",
-			"Do not clear a list that still has open tasks unless the user dropped that work; mark the finished ones done instead.",
-			"Use persist: true when the list should survive into a new session.",
+			"For work with 3+ steps, add short action-shaped task items first, and mark each done as soon as it finishes.",
+			"Put detail in the task note (via edit), not in the task text.",
+			"Don't task clear a list with open items unless the user dropped that work.",
 		],
 		parameters: TaskParams,
 

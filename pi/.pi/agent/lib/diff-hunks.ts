@@ -25,17 +25,15 @@ function pathspecs(raw: unknown): string {
 export const diffHunksTool = defineTool({
 	name: "diff-hunks",
 	label: "Diff hunks",
-	description: "Return current git diff hunks (working tree or staged) with N context lines.",
-	promptSnippet: "diff-hunks: uncommitted changes as hunks (working tree / staged, N context lines)",
+	description:
+		"Show uncommitted git diff hunks (working tree, or index with staged=true). Untracked files are not included.",
+	promptSnippet: "diff-hunks: uncommitted changes as hunks",
 	promptGuidelines: [
-		"Use diff-hunks to review uncommitted changes instead of raw git diff or full-file reads.",
-		"No need to call files-changed first; use paths= to limit large diffs. Untracked files are not included.",
-		"staged=true for the staged index; default covers the working tree.",
-		"Stop when hunks cover all changed paths; escalate to read only when you need context beyond the hunk window.",
+		"Use diff-hunks instead of git diff in bash; limit large diffs with paths.",
 	],
 	parameters: Type.Object({
 		context: Type.Optional(Type.Number({ description: "Context lines per hunk (default 3)", default: 3 })),
-		paths: Type.Optional(Type.Array(Type.String(), { description: "Optional pathspecs to limit the diff" })),
+		paths: Type.Optional(Type.Array(Type.String(), { description: "Pathspecs to limit the diff" })),
 		staged: Type.Optional(Type.Boolean({ description: "Diff the staged index instead of the working tree", default: false })),
 	}),
 	async execute(_id, params, _sig, _onUpdate, ctx) {

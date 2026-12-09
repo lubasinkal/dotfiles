@@ -68,12 +68,10 @@ export const checkTool = defineTool({
 	name: "check",
 	label: "Build check",
 	description:
-		"Run tsc and/or eslint and return only unique file:line errors — no raw build output noise.",
-	promptSnippet: "check: tsc/eslint output distilled to unique file:line errors (TS/JS repos only)",
+		"Run tsc and/or eslint; returns deduplicated file:line errors only. Registered only in TS/JS projects.",
+	promptSnippet: "check: tsc/eslint errors as file:line (TS/JS repos only)",
 	promptGuidelines: [
-		"Use check after edits in TS/JS repos to surface only actionable errors.",
-		"check is only available in TypeScript/JavaScript projects (detected automatically).",
-		"scope='tsc' runs only TypeScript; scope='eslint' runs only eslint; scope='all' runs both.",
+		"Run check after editing TS/JS instead of running tsc or eslint through bash.",
 	],
 	parameters: Type.Object({
 		scope: Type.Optional(
