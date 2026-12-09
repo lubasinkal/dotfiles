@@ -2,7 +2,7 @@
 // Run: node test-checkpoint.ts
 import "./test-hooks.ts";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -36,7 +36,7 @@ const ctx = { cwd: repo, ui: { notify: (m: string) => notices.push(m) } };
 const fire = async (e: string, ev: any = {}) => { for (const h of handlers[e] ?? []) await h(ev, ctx); };
 const refCount = () => git(["for-each-ref", "refs/pi-checkpoints/"]).split("\n").filter(Boolean).length;
 
-ok("undo command registered", !!commands.undo);
+ok("no undo command registered", !commands.undo);
 
 // run 1: dirty tree + untracked file, then agent edits
 writeFileSync(join(repo, "a.txt"), "dirty\n");
@@ -51,31 +51,19 @@ ok("one checkpoint per run", refCount() === 1);
 ok("real index untouched", git(["diff", "--cached", "--name-only"]) === "");
 ok("branch untouched", git(["log", "--oneline"]).split("\n").length === 1);
 
-// agent changes things
-writeFileSync(join(repo, "a.txt"), "agent edit\n");
-writeFileSync(join(repo, "new.txt"), "agent added\n");
-writeFileSync(join(repo, "ignored.txt"), "ignored\n");
-await commands.undo.handler("", ctx);
-ok("undo reports success", /restored/.test(notices.at(-1) ?? ""), notices.at(-1));
-ok("edit reverted to pre-run (dirty) state", readFileSync(join(repo, "a.txt"), "utf8") === "dirty\n");
-ok("added file removed", !existsSync(join(repo, "new.txt")));
-ok("pre-existing untracked file kept", existsSync(join(repo, "keep.txt")));
-ok("ignored file left alone", existsSync(join(repo, "ignored.txt")));
-ok("checkpoint consumed", refCount() === 0);
-
-await commands.undo.handler("", ctx);
-ok("undo with nothing reports error", /undo failed/.test(notices.at(-1) ?? ""), notices.at(-1));
+ok("snapshot holds the dirty state", git(["show", git(["for-each-ref", "--format=%(refname)", "refs/pi-checkpoints/"]) + ":a.txt"]) === "dirty");
+ok("snapshot holds untracked file", git(["ls-tree", "-r", "--name-only", git(["for-each-ref", "--format=%(refname)", "refs/pi-checkpoints/"])]).includes("keep.txt"));
 
 // run 2: flag resets on agent_start
 await fire("agent_start");
 await fire("tool_call", { toolName: "bash", input: { command: "ls" } });
-ok("new run checkpoints again", refCount() === 1);
+ok("new run checkpoints again", refCount() === 2);
 
 // bypass
 process.env.PI_CHECKPOINT = "off";
 await fire("agent_start");
 await fire("tool_call", { toolName: "edit", input: {} });
-ok("PI_CHECKPOINT=off skips", refCount() === 1);
+ok("PI_CHECKPOINT=off skips", refCount() === 2);
 delete process.env.PI_CHECKPOINT;
 
 // pruning
