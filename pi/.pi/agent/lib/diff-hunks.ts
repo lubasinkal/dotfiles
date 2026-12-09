@@ -35,7 +35,7 @@ export const diffHunksTool = defineTool({
 	],
 	parameters: Type.Object({
 		context: Type.Optional(Type.Number({ description: "Context lines per hunk (default 3)", default: 3 })),
-		paths: Type.Optional(Type.Array({ items: Type.String(), description: "Optional pathspecs to limit the diff" })),
+		paths: Type.Optional(Type.Array(Type.String(), { description: "Optional pathspecs to limit the diff" })),
 		staged: Type.Optional(Type.Boolean({ description: "Diff the staged index instead of the working tree", default: false })),
 	}),
 	async execute(_id, params, _sig, _onUpdate, ctx) {
