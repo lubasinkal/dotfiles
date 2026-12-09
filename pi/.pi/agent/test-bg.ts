@@ -174,7 +174,7 @@ const idReuse = d(r).taskId;
 await run({ action: "stop", id: idReuse });
 const reusePath = join(home, ".pi", "agent", "bg", `${idReuse}.json`);
 const reuseMeta = JSON.parse(readFileSync(reusePath, "utf8"));
-writeMetaFile(reusePath, JSON.stringify({ ...reuseMeta, pid: process.pid, exitPath: "/nonexistent/exits" }));
+writeMetaFile(reusePath, JSON.stringify({ ...reuseMeta, pid: process.pid, startedAt: Date.now() - 60_000, exitPath: "/nonexistent/exits" }));
 r = await run({ action: "output", id: idReuse });
 if (process.platform === "win32") console.log("- skipped on Windows: foreign live pid reads as lost (status trusts the pid; stop still checks the command line)");
 else ok("foreign live pid reads as lost", d(r).state === "lost", JSON.stringify(d(r)));
@@ -253,6 +253,7 @@ ok("fresh finished task kept", existsSync(join(bgDir, "freshfinish.json")), text
 // an old task that is still running is never pruned
 r = await run({ action: "start", command: "sleep 300" });
 const idOldRunning = d(r).taskId;
+await new Promise((res) => setTimeout(res, 300)); // let the wrapper exec before aging startedAt
 const oldRunningPath = join(bgDir, `${idOldRunning}.json`);
 const oldRunningMeta = JSON.parse(readFileSync(oldRunningPath, "utf8"));
 oldRunningMeta.startedAt = Date.now() - 3 * DAY;

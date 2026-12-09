@@ -198,6 +198,14 @@ function truncate(s: string, max: number): string {
  * True when /proc/<pid>/cmdline matches our wrapper. Keeps a reused pid from
  * reading as "running" and from being killed as if it were this task.
  */
+function readOwnCmdline(): string | undefined {
+	try {
+		return readFileSync("/proc/self/cmdline", "utf8");
+	} catch {
+		return undefined;
+	}
+}
+
 function ownsPid(meta: Meta): boolean {
 	let cmdline: string;
 	try {
@@ -205,6 +213,8 @@ function ownsPid(meta: Meta): boolean {
 	} catch {
 		return true; // no /proc (Windows, macOS): trust the pid
 	}
+	// Between fork and exec the child still shows the parent's cmdline; give it a moment.
+	if (Date.now() - meta.startedAt < 1500 && (cmdline === "" || cmdline === readOwnCmdline())) return true;
 	return cmdline.includes(meta.exitPath);
 }
 
