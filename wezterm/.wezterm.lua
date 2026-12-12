@@ -67,13 +67,66 @@ config.keys = {
 	{ key = "r", mods = "ALT", action = act.ReloadConfiguration },
 }
 
+-- Windows shell discovery. System32\bash.exe is the WSL launcher and
+-- WindowsApps\*.exe are Store stubs, so neither counts as a real install.
+local function exists(path)
+	local f = io.open(path, "r")
+	if f then
+		f:close()
+		return true
+	end
+	return false
+end
+
+local function which(exe)
+	for dir in (os.getenv("PATH") or ""):gmatch("[^;]+") do
+		local lower = dir:lower()
+		if not lower:find("\\windows\\system32", 1, true) and not lower:find("windowsapps", 1, true) then
+			local path = dir:gsub("[\\/]+$", "") .. "\\" .. exe
+			if exists(path) then
+				return path
+			end
+		end
+	end
+end
+
+local function first_existing(paths)
+	for _, p in ipairs(paths) do
+		if p and exists(p) then
+			return p
+		end
+	end
+end
+
 if is_windows then
+	local pf = os.getenv("ProgramFiles") or "C:\\Program Files"
+	local local_app = os.getenv("LOCALAPPDATA") or ""
+	local home = os.getenv("USERPROFILE") or ""
+
+	local bash = first_existing({
+		pf .. "\\Git\\bin\\bash.exe",
+		pf .. "\\Git\\usr\\bin\\bash.exe",
+		local_app .. "\\Programs\\Git\\bin\\bash.exe",
+		home .. "\\scoop\\apps\\git\\current\\bin\\bash.exe",
+	}) or which("bash.exe")
+	local pwsh = which("pwsh.exe")
+
 	config.font = wezterm.font("SpaceMono Nerd Font", { weight = "Medium" })
-	config.default_prog = { "C:/Program Files/Git/usr/bin/bash.exe" }
-	config.launch_menu = {
-		{ label = "PowerShell", args = { "pwsh", "-NoLogo" } },
-		{ label = "CMD", args = { "cmd" } },
-	}
+	if bash then
+		config.default_prog = { bash, "--login", "-i" }
+	elseif pwsh then
+		config.default_prog = { pwsh, "-NoLogo" }
+	end
+
+	config.launch_menu = {}
+	if bash then
+		table.insert(config.launch_menu, { label = "Bash", args = { bash, "--login", "-i" } })
+	end
+	if pwsh then
+		table.insert(config.launch_menu, { label = "PowerShell", args = { pwsh, "-NoLogo" } })
+	end
+	table.insert(config.launch_menu, { label = "CMD", args = { "cmd.exe" } })
+
 	-- Hex dictation pastes with Ctrl+v
 	table.insert(config.keys, { key = "v", mods = "CTRL", action = act.PasteFrom("Clipboard") })
 else
