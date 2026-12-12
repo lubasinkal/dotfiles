@@ -5,7 +5,7 @@
   "defaultThinkingLevel": "medium",
   "enableInstallTelemetry": false,
   "hideThinkingBlock": true,
-  "lastChangelogVersion": "1.9.1",
+  "lastChangelogVersion": "1.10.0",
   "terminal": {
     "showTerminalProgress": true,
     "clearOnShrink": true
