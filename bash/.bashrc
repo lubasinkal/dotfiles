@@ -48,7 +48,7 @@ _bash_path_prepend "$HOME/go/bin"
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 alias c='clear'
-alias reload='exec bash'
+alias reload='exec "$BASH"'   # $BASH, not bare `bash`: on Windows PATH can resolve to the WSL stub
 command -v bun >/dev/null && alias bunupdate='(cd ~/.bun/install/global && bun update --latest)'
 
 # Launch Yazi; `q` exits into the directory you were viewing.
