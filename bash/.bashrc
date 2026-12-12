@@ -69,5 +69,8 @@ command -v fzf >/dev/null && eval "$(fzf --bash)" 2>/dev/null   # native widgets
 # Local secrets (API keys). Untracked; same file as zsh/.zshenv sources.
 [[ -r "$HOME/.config/secrets.env" ]] && . "$HOME/.config/secrets.env"
  
-# Hex CLI ships as hex.com, which Git Bash does not resolve 
-alias hex='hex.com' 
+# Hex CLI ships as hex.com, which Git Bash does not resolve from PATH.
+if [ -n "$APPDATA" ] && [ -f "$APPDATA/hex/bin/hex.com" ]; then
+  hex() { "$APPDATA/hex/bin/hex.com" "$@"; }
+fi
+
