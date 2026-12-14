@@ -48,3 +48,7 @@
 
 # MCP OAuth credentials (never track)
 .pi/agent/mcp-auth.json
+
+# Live MCP server list: may hold private hosts and local paths.
+# Copy from mcp.example.json and edit.
+.pi/agent/mcp.json
