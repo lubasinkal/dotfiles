@@ -12,7 +12,7 @@
     },
     "n8n-mcp": {
       "type": "remote",
-      "url": "https://n8n.example.com/mcp-server/http",
+      "url": "{env:N8N_MCP_URL}",
       "enabled": true,
       "headers": {
         "Authorization": "Bearer {env:N8N_MCP_TOKEN}"

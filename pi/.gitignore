@@ -45,3 +45,6 @@
 .pi/agent/bg/
 .pi/agent/tasks.json
 .pi/agent/tasks.json.tmp
+
+# MCP OAuth credentials (never track)
+.pi/agent/mcp-auth.json
