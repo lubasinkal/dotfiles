@@ -1,8 +1,3 @@
-# Keep near the top; put anything that prompts for input above this block.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
-
 # Install Zinit on first run.
 ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
 if [[ ! -d "$ZINIT_HOME/.git" ]]; then
@@ -17,10 +12,6 @@ zinit light zsh-users/zsh-completions
 # Initialize completions before loading plugins.
 autoload -Uz compinit
 compinit
-
-# Prompt
-zinit light romkatv/powerlevel10k
-[[ ! -f "$HOME/.p10k.zsh" ]] || source "$HOME/.p10k.zsh"
 
 HISTSIZE=50000
 SAVEHIST=50000
@@ -98,6 +89,9 @@ ZSH_AUTOSUGGEST_STRATEGY=('history' 'completion')
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 
 zinit light zsh-users/zsh-syntax-highlighting
+
+# Prompt: Starship (config: ~/.config/starship.toml). Keep last so it wraps the final keymap/hooks.
+eval "$(starship init zsh)"
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
