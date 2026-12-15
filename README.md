@@ -18,6 +18,7 @@ Managed with [GNU Stow](https://www.gnu.org/software/stow/). Each top-level dire
 | `starship/` | `.config/starship.toml` |
 | `tmux/` | `.config/tmux/tmux.conf` — Vesper-inspired theme, vim navigation, TPM plugins |
 | `vicinae/` | `.config/vicinae/settings.json` + themes — launcher |
+| `zennotes/` | `.config/zennotes/themes/cyberdream/` — custom ZenNotes theme (desktop app), plus `zennotes-web.user.css` for Stylus when using the Docker/web app |
 | `zsh/` | `.zshrc` |
 
 ## Install

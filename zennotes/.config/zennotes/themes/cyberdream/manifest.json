@@ -1,0 +1,8 @@
+{
+  "name": "Cyberdream",
+  "author": "",
+  "version": "1.2.0",
+  "description": "Matched to cyberdream.nvim, markdown highlights included.",
+  "modes": "both",
+  "preview": { "light": "#0057d1", "dark": "#5ea1ff" }
+}

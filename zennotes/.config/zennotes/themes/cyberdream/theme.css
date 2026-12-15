@@ -1,0 +1,343 @@
+/* Cyberdream: a ZenNotes theme matched to cyberdream.nvim.
+ *
+ * Only this file's CSS is active while the theme is selected, so :root is safe
+ * to use unscoped. Put dark-mode overrides under [data-theme-mode="dark"].
+ * Tokens are space-separated RGB triplets, e.g. --z-bg: 255 255 255;
+ *
+ * Ship fonts/images beside this file and reference them theme-relative, e.g.
+ *   @font-face { font-family: "My Font";
+ *     src: url(zen-theme://cyberdream/my-font.woff2) format("woff2"); }
+ */
+
+/* Light — cyberdream.nvim "light" palette */
+:root {
+  color-scheme: light;
+  --z-bg: 255 255 255;        /* #ffffff */
+  --z-bg-softer: 250 250 250;
+  --z-bg-1: 244 244 244;
+  --z-bg-2: 234 234 234;      /* #eaeaea bg_alt */
+  --z-bg-3: 215 215 215;
+  --z-bg-4: 172 172 172;      /* #acacac bg_highlight */
+  --z-fg: 35 38 42;
+  --z-fg-1: 22 24 26;         /* #16181a fg */
+  --z-fg-2: 123 132 150;      /* #7b8496 grey */
+  --z-grey-2: 123 132 150;    /* #7b8496 grey */
+  --z-grey-1: 143 150 166;
+  --z-grey-0: 165 170 182;
+  --z-grey-dim: 190 193 201;
+  --z-accent: 0 87 209;       /* #0057d1 blue */
+  --z-accent-soft: 77 137 223;
+  --z-accent-muted: 0 114 181;
+  --z-red: 209 21 0;          /* #d11500 */
+  --z-green: 0 139 12;        /* #008b0c */
+  --z-yellow: 153 123 0;      /* #997b00 */
+  --z-blue: 0 87 209;         /* #0057d1 blue */
+  --z-purple: 160 24 255;     /* #a018ff */
+  --z-aqua: 0 140 153;        /* #008c99 cyan */
+  --z-shadow: 22 24 26;       /* #16181a */
+  --z-glass-a1: 0.62;
+  --z-glass-a2: 0.5;
+  --z-glass-a3: 0.35;
+  --z-glass-a4: 0.25;
+  /* Extra cyberdream palette entries used by the markdown rules below */
+  --cd-orange: 209 124 0;     /* #d17c00 */
+  --cd-magenta: 209 0 191;    /* #d100bf */
+  --cd-pink: 244 0 100;       /* #f40064 */
+  --cd-bg-alt: 234 234 234;   /* #eaeaea bg_alt */
+}
+
+/* Dark — cyberdream.nvim default palette */
+:root[data-theme-mode="dark"] {
+  color-scheme: dark;
+  --z-bg: 22 24 26;           /* #16181a bg */
+  --z-bg-softer: 26 28 31;
+  --z-bg-1: 30 33 36;         /* #1e2124 bg_alt */
+  --z-bg-2: 39 43 47;
+  --z-bg-3: 48 52 58;
+  --z-bg-4: 60 64 72;         /* #3c4048 bg_highlight */
+  --z-fg: 242 245 250;
+  --z-fg-1: 255 255 255;      /* #ffffff fg */
+  --z-fg-2: 123 132 150;      /* #7b8496 grey */
+  --z-grey-2: 123 132 150;    /* #7b8496 grey */
+  --z-grey-1: 110 118 134;
+  --z-grey-0: 95 102 115;
+  --z-grey-dim: 72 78 88;
+  --z-accent: 94 161 255;     /* #5ea1ff blue */
+  --z-accent-soft: 78 131 205;
+  --z-accent-muted: 134 186 250;
+  --z-red: 255 110 94;        /* #ff6e5e */
+  --z-green: 94 255 108;      /* #5eff6c */
+  --z-yellow: 241 255 94;     /* #f1ff5e */
+  --z-blue: 94 161 255;       /* #5ea1ff blue */
+  --z-purple: 189 94 255;     /* #bd5eff */
+  --z-aqua: 94 241 255;       /* #5ef1ff cyan */
+  --z-shadow: 0 0 0;
+  --z-glass-a1: 0.58;
+  --z-glass-a2: 0.46;
+  --z-glass-a3: 0.32;
+  --z-glass-a4: 0.22;
+  /* Extra cyberdream palette entries used by the markdown rules below */
+  --cd-orange: 255 189 94;    /* #ffbd5e */
+  --cd-magenta: 255 94 241;   /* #ff5ef1 */
+  --cd-pink: 255 94 160;      /* #ff5ea0 */
+  --cd-bg-alt: 30 33 36;      /* #1e2124 bg_alt */
+}
+
+/* Highlight (==text== / <mark>) colors drawn from the cyberdream palette */
+html:root[data-theme] {
+  --hl-yellow: var(--z-yellow);
+  --hl-orange: var(--cd-orange);
+  --hl-red: var(--z-red);
+  --hl-pink: var(--cd-pink);
+  --hl-purple: var(--z-purple);
+  --hl-blue: var(--z-blue);
+  --hl-green: var(--z-green);
+  --hl-gray: var(--z-grey-2);
+}
+
+/* ── Markdown: rendered preview ────────────────────────────────────────────
+ * Mirrors cyberdream.nvim's markdown / @markup highlight groups and
+ * render-markdown.nvim overlay groups.
+ */
+
+/* Headings — markdownH1..H6 / RenderMarkdownH1..H6 */
+html:root[data-theme] .prose-zen h1 { color: rgb(var(--cd-orange)); }
+html:root[data-theme] .prose-zen h2 { color: rgb(var(--z-aqua)); }
+html:root[data-theme] .prose-zen h3 { color: rgb(var(--z-blue)); }
+html:root[data-theme] .prose-zen h4 { color: rgb(var(--z-purple)); }
+html:root[data-theme] .prose-zen h5 { color: rgb(var(--cd-magenta)); }
+html:root[data-theme] .prose-zen h6 { color: rgb(var(--z-green)); }
+
+/* Emphasis — @markup.strong (pink, bold) / @markup.italic (blue, italic) */
+html:root[data-theme] .prose-zen strong { color: rgb(var(--cd-pink)); font-weight: 700; }
+html:root[data-theme] .prose-zen em { color: rgb(var(--z-blue)); font-style: italic; }
+html:root[data-theme] .prose-zen del,
+html:root[data-theme] .prose-zen s { color: rgb(var(--z-grey-2)); }
+
+/* Links — RenderMarkdownLink / @markup.link.label.markdown_inline (cyan) */
+html:root[data-theme] .prose-zen a,
+html:root[data-theme] .prose-zen a.wikilink {
+  color: rgb(var(--z-aqua));
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--z-aqua) / .45);
+  text-underline-offset: 2px;
+  border-bottom: none;
+}
+html:root[data-theme] .prose-zen a:hover,
+html:root[data-theme] .prose-zen a.wikilink:hover { text-decoration-color: rgb(var(--z-aqua)); }
+html:root[data-theme] .prose-zen a.wikilink.broken {
+  color: rgb(var(--z-grey-2));
+  text-decoration-style: dashed;
+  text-decoration-color: rgb(var(--z-grey-0));
+}
+html:root[data-theme] .prose-zen .callout-title a,
+html:root[data-theme] .prose-zen .note-embed-title a { color: inherit; text-decoration: none; }
+
+/* Inline code — markdownCode (cyan) on bg_alt */
+html:root[data-theme] .prose-zen code {
+  color: rgb(var(--z-aqua));
+  background: rgb(var(--cd-bg-alt));
+  border: 1px solid rgb(var(--z-bg-3) / .6);
+}
+
+/* Fenced code blocks — markdownCodeBlock (cyan) on bg_alt */
+html:root[data-theme] .prose-zen pre,
+html:root[data-theme] .prose-zen .zen-code-block {
+  background: rgb(var(--cd-bg-alt));
+  border-color: rgb(var(--z-bg-3));
+}
+html:root[data-theme] .prose-zen .zen-code-block pre {
+  background: transparent;
+  border: 0;
+}
+html:root[data-theme] .prose-zen pre code {
+  color: rgb(var(--z-aqua));
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* Fenced code syntax (hljs → treesitter hues) */
+html:root[data-theme] .prose-zen .hljs-keyword,
+html:root[data-theme] .prose-zen .hljs-selector-tag,
+html:root[data-theme] .prose-zen .hljs-name { color: rgb(var(--cd-orange)); font-weight: 600; }
+html:root[data-theme] .prose-zen .hljs-literal,
+html:root[data-theme] .prose-zen .hljs-doctag,
+html:root[data-theme] .prose-zen .hljs-meta { color: rgb(var(--z-aqua)); }
+html:root[data-theme] .prose-zen .hljs-number { color: rgb(var(--cd-orange)); }
+html:root[data-theme] .prose-zen .hljs-tag { color: rgb(var(--cd-orange)); }
+html:root[data-theme] .prose-zen .hljs-operator { color: rgb(var(--z-purple)); }
+html:root[data-theme] .prose-zen .hljs-punctuation { color: rgb(var(--z-grey-2)); }
+
+/* Blockquotes — RenderMarkdownQuote (grey); deeper nesting blends toward bg */
+html:root[data-theme] .prose-zen blockquote {
+  color: rgb(var(--z-grey-2));
+  border-left-color: rgb(var(--z-grey-2));
+  background: rgb(var(--z-bg-softer));
+}
+html:root[data-theme] .prose-zen blockquote blockquote { color: rgb(var(--z-grey-1)); }
+html:root[data-theme] .prose-zen blockquote blockquote blockquote { color: rgb(var(--z-grey-0)); }
+
+/* Lists — RenderMarkdownBullet / RenderMarkdownDash (grey) */
+html:root[data-theme] .prose-zen ul > li::marker,
+html:root[data-theme] .prose-zen ol > li::marker { color: rgb(var(--z-grey-2)); }
+
+/* Tasks — @markup.list.checked (green) / RenderMarkdownTodo (orange) */
+html:root[data-theme] .prose-zen li.task-list-item input[type="checkbox"] {
+  accent-color: rgb(var(--z-green));
+}
+html:root[data-theme] .prose-zen .zen-task-state-in-progress { color: rgb(var(--cd-orange)); }
+
+/* Tables — RenderMarkdownTableHead (grey) */
+html:root[data-theme] .prose-zen th,
+html:root[data-theme] .prose-zen td { border-color: rgb(var(--z-bg-3)); }
+html:root[data-theme] .prose-zen th {
+  color: rgb(var(--z-grey-2));
+  background: rgb(var(--z-bg-softer));
+}
+html:root[data-theme] .prose-zen td { color: rgb(var(--z-fg)); }
+
+/* Rules, images, hashtags */
+html:root[data-theme] .prose-zen hr { border-top-color: rgb(var(--z-grey-dim)); }
+html:root[data-theme] .prose-zen img { border: 1px solid rgb(var(--z-bg-3)); }
+html:root[data-theme] .prose-zen .hashtag {
+  color: rgb(var(--z-aqua));
+  background: rgb(var(--z-aqua) / .12);
+  text-decoration: none;
+}
+
+/* Callouts — Success green, Info blue, Hint cyan, Warn orange, Error red */
+html:root[data-theme] .prose-zen .callout[data-callout="tip"],
+html:root[data-theme] .prose-zen .callout[data-callout="hint"] {
+  border-color: rgb(var(--z-aqua) / .35);
+  background: rgb(var(--z-aqua) / .08);
+}
+html:root[data-theme] .prose-zen .callout[data-callout="tip"] .callout-title,
+html:root[data-theme] .prose-zen .callout[data-callout="hint"] .callout-title { color: rgb(var(--z-aqua)); }
+html:root[data-theme] .prose-zen .callout[data-callout="warning"],
+html:root[data-theme] .prose-zen .callout[data-callout="warn"],
+html:root[data-theme] .prose-zen .callout[data-callout="caution"],
+html:root[data-theme] .prose-zen .callout[data-callout="attention"] {
+  border-color: rgb(var(--cd-orange) / .4);
+  background: rgb(var(--cd-orange) / .08);
+}
+html:root[data-theme] .prose-zen .callout[data-callout="warning"] .callout-title,
+html:root[data-theme] .prose-zen .callout[data-callout="warn"] .callout-title,
+html:root[data-theme] .prose-zen .callout[data-callout="caution"] .callout-title,
+html:root[data-theme] .prose-zen .callout[data-callout="attention"] .callout-title { color: rgb(var(--cd-orange)); }
+
+/* ── Markdown: live editor tokens ─────────────────────────────────────────
+ * CodeMirror applies tok-* classes in both source and live-preview modes.
+ */
+
+/* Headings + inline markdown tokens */
+html:root[data-theme] .cm-editor .tok-heading1 { color: rgb(var(--cd-orange)); }
+html:root[data-theme] .cm-editor .tok-heading2 { color: rgb(var(--z-aqua)); }
+html:root[data-theme] .cm-editor .tok-heading3 { color: rgb(var(--z-blue)); }
+html:root[data-theme] .cm-editor .tok-heading4 { color: rgb(var(--z-purple)); }
+html:root[data-theme] .cm-editor .tok-heading5 { color: rgb(var(--cd-magenta)); }
+html:root[data-theme] .cm-editor .tok-heading6 { color: rgb(var(--z-green)); }
+html:root[data-theme] .cm-editor .tok-emphasis { color: rgb(var(--z-blue)); font-style: italic; }
+html:root[data-theme] .cm-editor .tok-strong { color: rgb(var(--cd-pink)); font-weight: 700; }
+html:root[data-theme] .cm-editor .tok-strikethrough { color: rgb(var(--z-grey-2)); text-decoration: line-through; }
+html:root[data-theme] .cm-editor .tok-quote { color: rgb(var(--z-grey-2)); font-style: italic; }
+html:root[data-theme] .cm-editor .tok-list { color: rgb(var(--z-grey-2)); }
+html:root[data-theme] .cm-editor .tok-meta { color: rgb(var(--z-grey-2)); }
+html:root[data-theme] .cm-editor .cm-frontmatter-line .tok-meta { color: inherit; }
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-callout .tok-quote { color: inherit; font-style: normal; }
+html:root[data-theme] .cm-editor .tok-link {
+  color: rgb(var(--z-aqua));
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--z-aqua) / .45);
+  text-underline-offset: 2px;
+}
+html:root[data-theme] .cm-editor .tok-url {
+  color: rgb(var(--z-blue));
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--z-blue) / .5);
+  text-underline-offset: 2px;
+}
+html:root[data-theme] .cm-editor .tok-monospace {
+  color: rgb(var(--z-aqua));
+  background: rgb(var(--cd-bg-alt));
+}
+html:root[data-theme] .cm-editor .cm-code-block-line .tok-monospace {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Fenced code syntax tokens (treesitter hues) */
+html:root[data-theme] .cm-editor .tok-keyword { color: rgb(var(--cd-orange)); }
+html:root[data-theme] .cm-editor .tok-string { color: rgb(var(--z-green)); }
+html:root[data-theme] .cm-editor .tok-comment { color: rgb(var(--z-grey-2)); }
+html:root[data-theme] .cm-editor .tok-number { color: rgb(var(--cd-orange)); }
+html:root[data-theme] .cm-editor .tok-atom { color: rgb(var(--z-aqua)); }
+html:root[data-theme] .cm-editor .tok-operator { color: rgb(var(--z-purple)); }
+html:root[data-theme] .cm-editor .tok-type { color: rgb(var(--z-purple)); }
+html:root[data-theme] .cm-editor .tok-tag { color: rgb(var(--cd-orange)); }
+html:root[data-theme] .cm-editor .tok-function { color: rgb(var(--z-blue)); }
+html:root[data-theme] .cm-editor .tok-variable-def,
+html:root[data-theme] .cm-editor .tok-property,
+html:root[data-theme] .cm-editor .tok-variable,
+html:root[data-theme] .cm-editor .tok-attr { color: rgb(var(--z-fg)); }
+html:root[data-theme] .cm-editor .tok-punct,
+html:root[data-theme] .cm-editor .tok-bracket { color: rgb(var(--z-grey-2)); }
+html:root[data-theme] .cm-editor .tok-label { color: rgb(var(--cd-orange)); }
+html:root[data-theme] .cm-editor .tok-meta-code { color: rgb(var(--z-aqua)); font-style: italic; }
+
+/* Live preview: blocks, quotes, lists, links, tables */
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-code-block-line {
+  background: rgb(var(--cd-bg-alt));
+  border-left-color: rgb(var(--z-bg-3) / .8);
+  border-right-color: rgb(var(--z-bg-3) / .8);
+}
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-code-block-begin { border-top-color: rgb(var(--z-bg-3) / .8); }
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-code-block-end { border-bottom-color: rgb(var(--z-bg-3) / .8); }
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-wq-quote {
+  border-left-color: rgb(var(--z-grey-2));
+  color: rgb(var(--z-grey-2));
+  font-style: italic;
+}
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-line.cm-wq-quote-in-list { color: rgb(var(--z-grey-2)); }
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-line.cm-wq-quote-in-list:before { background: rgb(var(--z-grey-2)); }
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-wq-bullet { color: rgb(var(--z-grey-2)); }
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-wq-hr { border-top-color: rgb(var(--z-grey-dim)); }
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-wikilink {
+  color: rgb(var(--z-aqua));
+  text-decoration-color: rgb(var(--z-aqua) / .45);
+}
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-wikilink:hover { text-decoration-color: rgb(var(--z-aqua)); }
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-wikilink.cm-wikilink-broken,
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-wikilink.cm-wikilink-broken * { color: rgb(var(--z-grey-2)); }
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-callout-tip { --callout-color: var(--z-green); }
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-callout-warning { --callout-color: var(--cd-orange); }
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-hashtag {
+  color: rgb(var(--z-aqua));
+  background: rgb(var(--z-aqua) / .12);
+}
+html:root[data-theme] .cm-wysiwyg .cm-editor .cm-hashtag:hover { background: rgb(var(--z-aqua) / .2); }
+html:root[data-theme] .cm-editor .cm-task-checkbox-input {
+  border-color: rgb(var(--cd-magenta) / .65);
+}
+html:root[data-theme] .cm-editor .cm-task-checkbox-input:hover { border-color: rgb(var(--z-green) / .8); }
+html:root[data-theme] .cm-editor .cm-task-checkbox-input:checked {
+  border-color: rgb(var(--z-green));
+  background: rgb(var(--z-green));
+}
+
+/* Table cells in live preview */
+html:root[data-theme] .cm-table-widget th {
+  color: rgb(var(--z-grey-2));
+  background: rgb(var(--z-bg-softer));
+}
+html:root[data-theme] .cm-table-widget .cm-table-cell code {
+  color: rgb(var(--z-aqua));
+  background: rgb(var(--cd-bg-alt));
+}
+html:root[data-theme] .cm-table-widget .cm-table-cell strong { color: rgb(var(--cd-pink)); }
+html:root[data-theme] .cm-table-widget .cm-table-cell em { color: rgb(var(--z-blue)); }
+html:root[data-theme] .cm-table-widget .cm-table-cell a {
+  color: rgb(var(--z-aqua));
+  text-decoration-color: rgb(var(--z-aqua) / .45);
+}
