@@ -8,3 +8,23 @@ copy-on-select = clipboard
 window-decoration = true
 background-blur-radius = 50
 theme = noctalia
+
+# Keys mirror WezTerm/Herdr: Ctrl+Shift = terminal panes/tabs/clipboard.
+# Bare Alt and bare Ctrl pass through to apps (fzf Alt+C/Ctrl+R/T, nvim
+# Alt+J/K, Ctrl+V); nested tmux (Ctrl+B prefix) owns pane ops there.
+keybind = ctrl+shift+o=new_split:right
+keybind = ctrl+shift+e=new_split:down
+keybind = ctrl+shift+h=goto_split:left
+keybind = ctrl+shift+j=goto_split:down
+keybind = ctrl+shift+k=goto_split:up
+keybind = ctrl+shift+l=goto_split:right
+keybind = ctrl+shift+t=new_tab
+keybind = ctrl+shift+w=close_tab
+keybind = ctrl+shift+x=close_surface
+keybind = ctrl+shift+page_down=next_tab
+keybind = ctrl+shift+page_up=previous_tab
+keybind = ctrl+shift+r=reload_config
+keybind = ctrl+shift+c=copy_to_clipboard
+keybind = ctrl+shift+v=paste_from_clipboard
+keybind = ctrl+insert=copy_to_clipboard
+keybind = shift+insert=paste_from_clipboard

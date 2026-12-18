@@ -25,15 +25,39 @@ setopt no_beep
 
 export HISTORY_IGNORE="(&|[bf]g|c|clear|history|exit|q|pwd|* --help)"
 
-# Vim operators and text objects. The plugin initializes on the first prompt,
-# so restore history-search and fzf bindings after it takes over.
+# Vim operators and text objects. The plugin initializes on the first prompt
+# and rewrites viins/vicmd, so restore the fzf and history-search bindings
+# after it takes over — and on every mode switch. Bind explicitly instead of
+# re-running `fzf --zsh`: that script also binds ^I to fzf-completion, which
+# would clobber fzf-tab below. Widget functions come from the eval further
+# down; bare Alt/Ctrl pass through Ghostty/tmux (README: key ownership).
 zinit ice depth=1
 zinit light jeffreytse/zsh-vi-mode
 zvm_after_init_commands+=(
-  '(( $+commands[fzf] )) && eval "$(fzf --zsh)" 2>/dev/null'
   'bindkey -M viins "^R" fzf-history-widget'
-  'bindkey "^p" history-search-backward'
-  'bindkey "^n" history-search-forward'
+  'bindkey -M vicmd "^R" fzf-history-widget'
+  'bindkey -M viins "^T" fzf-file-widget'
+  'bindkey -M vicmd "^T" fzf-file-widget'
+  'bindkey -M viins "\ec" fzf-cd-widget'
+  'bindkey -M vicmd "\ec" fzf-cd-widget'
+  'bindkey -M viins "^P" history-search-backward'
+  'bindkey -M vicmd "^P" history-search-backward'
+  'bindkey -M viins "^N" history-search-forward'
+  'bindkey -M vicmd "^N" history-search-forward'
+)
+zvm_after_select_viins_commands+=(
+  'bindkey -M viins "^R" fzf-history-widget'
+  'bindkey -M viins "^T" fzf-file-widget'
+  'bindkey -M viins "\ec" fzf-cd-widget'
+  'bindkey -M viins "^P" history-search-backward'
+  'bindkey -M viins "^N" history-search-forward'
+)
+zvm_after_select_vicmd_commands+=(
+  'bindkey -M vicmd "^R" fzf-history-widget'
+  'bindkey -M vicmd "^T" fzf-file-widget'
+  'bindkey -M vicmd "\ec" fzf-cd-widget'
+  'bindkey -M vicmd "^P" history-search-backward'
+  'bindkey -M vicmd "^N" history-search-forward'
 )
 
 alias c='clear'

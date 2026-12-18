@@ -51,20 +51,27 @@ config.default_cursor_style = "BlinkingBar"
 config.window_close_confirmation = "NeverPrompt"
 config.font_size = 13
 
--- Keys: Alt for panes and tabs
+-- Keys: Ctrl+Shift for terminal panes/tabs/clipboard (mirrors Ghostty and
+-- Herdr). Bare Alt and bare Ctrl pass through to the shell and apps (fzf
+-- Alt+C/Ctrl+R/T, nvim Alt+J/K and Ctrl+V); a nested mux (tmux/Herdr
+-- Ctrl+B prefix) owns pane ops there. See README "Key ownership".
 config.keys = {
-	{ key = "d", mods = "ALT", action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
-	{ key = "v", mods = "ALT", action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },
-	{ key = "h", mods = "ALT", action = act.ActivatePaneDirection("Left") },
-	{ key = "l", mods = "ALT", action = act.ActivatePaneDirection("Right") },
-	{ key = "k", mods = "ALT", action = act.ActivatePaneDirection("Up") },
-	{ key = "j", mods = "ALT", action = act.ActivatePaneDirection("Down") },
-	{ key = "c", mods = "ALT", action = act.SpawnTab("CurrentPaneDomain") },
-	{ key = "x", mods = "ALT", action = act.CloseCurrentPane({ confirm = false }) },
-	{ key = "q", mods = "ALT", action = act.CloseCurrentTab({ confirm = false }) },
-	{ key = "n", mods = "ALT", action = act.ActivateTabRelative(1) },
-	{ key = "p", mods = "ALT", action = act.ActivateTabRelative(-1) },
-	{ key = "r", mods = "ALT", action = act.ReloadConfiguration },
+	{ key = "o", mods = "CTRL|SHIFT", action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
+	{ key = "e", mods = "CTRL|SHIFT", action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },
+	{ key = "h", mods = "CTRL|SHIFT", action = act.ActivatePaneDirection("Left") },
+	{ key = "l", mods = "CTRL|SHIFT", action = act.ActivatePaneDirection("Right") },
+	{ key = "k", mods = "CTRL|SHIFT", action = act.ActivatePaneDirection("Up") },
+	{ key = "j", mods = "CTRL|SHIFT", action = act.ActivatePaneDirection("Down") },
+	{ key = "t", mods = "CTRL|SHIFT", action = act.SpawnTab("CurrentPaneDomain") },
+	{ key = "w", mods = "CTRL|SHIFT", action = act.CloseCurrentTab({ confirm = false }) },
+	{ key = "x", mods = "CTRL|SHIFT", action = act.CloseCurrentPane({ confirm = false }) },
+	{ key = "PageDown", mods = "CTRL|SHIFT", action = act.ActivateTabRelative(1) },
+	{ key = "PageUp", mods = "CTRL|SHIFT", action = act.ActivateTabRelative(-1) },
+	{ key = "r", mods = "CTRL|SHIFT", action = act.ReloadConfiguration },
+	{ key = "c", mods = "CTRL|SHIFT", action = act.CopyTo("Clipboard") },
+	{ key = "v", mods = "CTRL|SHIFT", action = act.PasteFrom("Clipboard") },
+	{ key = "Insert", mods = "CTRL", action = act.CopyTo("Clipboard") },
+	{ key = "Insert", mods = "SHIFT", action = act.PasteFrom("Clipboard") },
 }
 
 -- Windows shell discovery. System32\bash.exe is the WSL launcher and
@@ -127,8 +134,8 @@ if is_windows then
 	end
 	table.insert(config.launch_menu, { label = "CMD", args = { "cmd.exe" } })
 
-	-- Hex dictation pastes with Ctrl+v
-	table.insert(config.keys, { key = "v", mods = "CTRL", action = act.PasteFrom("Clipboard") })
+	-- Hex dictation pastes with Ctrl+Shift+V (hex setting paste_with_shift);
+	-- bound above. Bare Ctrl+V stays with the app (nvim visual-block etc.).
 else
 	config.font = wezterm.font_with_fallback({ "SpaceMono Nerd Font Mono", "Symbols Nerd Font Mono" })
 	config.wayland_window_background_blur = true

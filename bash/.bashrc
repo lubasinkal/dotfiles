@@ -23,6 +23,8 @@ bind -m vi-insert  '"\C-p":history-search-backward'
 bind -m vi-insert  '"\C-n":history-search-forward'
 bind -m vi-command '"\C-p":history-search-backward'
 bind -m vi-command '"\C-n":history-search-forward'
+bind -m emacs-standard '"\C-p":history-search-backward'
+bind -m emacs-standard '"\C-n":history-search-forward'
 bind 'set completion-ignore-case on'
 bind 'set show-all-if-ambiguous on'
 bind 'set colored-stats on'
@@ -64,7 +66,7 @@ if command -v yazi >/dev/null; then
   }
 fi
 command -v zoxide >/dev/null && eval "$(zoxide init bash)"
-command -v fzf >/dev/null && eval "$(fzf --bash)" 2>/dev/null   # native widgets (C-t/C-r/M-c) + **<Tab> completion
+command -v fzf >/dev/null && eval "$(fzf --bash)" 2>/dev/null   # native widgets (C-t/C-r/M-c) + **<Tab>; needs Alt/Ctrl passthrough from terminal/mux (README: key ownership)
 
 # Local secrets (API keys). Untracked; same file as zsh/.zshenv sources.
 [[ -r "$HOME/.config/secrets.env" ]] && . "$HOME/.config/secrets.env"
