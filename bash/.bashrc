@@ -13,8 +13,12 @@ else
   PS1='[\u@\h \W]\$ '
 fi
 
+# List the directory after every cd (bash has no chpwd hook like zsh; compare $PWD each prompt).
+_bash_last_pwd=$PWD
+_bash_chpwd_ls() { [[ $PWD != "$_bash_last_pwd" ]] && { _bash_last_pwd=$PWD; ls; }; }
+
 # Live shared history (zshrc's share_history): flush ours each prompt, import other sessions'.
-PROMPT_COMMAND="history -a; history -n${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+PROMPT_COMMAND="_bash_chpwd_ls;history -a; history -n${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 
 # Keys — vi mode, silent bell, ^P/^N prefix history search, case-insensitive list-on-tab, coloured list.
 set -o vi

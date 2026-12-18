@@ -77,6 +77,11 @@ zvm_after_select_vicmd_commands+=(
 alias c='clear'
 alias reload='exec zsh'
 
+# List the directory after every cd (chpwd is zsh's directory-change hook).
+chpwd() {
+  ls
+}
+
 if (( $+commands[nvim] )); then
   export EDITOR='nvim'
   export VISUAL='nvim'
