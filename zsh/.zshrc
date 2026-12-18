@@ -22,21 +22,6 @@ setopt no_beep
 
 export HISTORY_IGNORE="(&|[bf]g|c|clear|history|exit|q|pwd|* --help)"
 
-# Vim operators and text objects. The plugin initializes on the first prompt
-# and rewrites viins/vicmd, so restore the fzf, history-search and ^X^E
-# bindings after it takes over — and on every mode switch. Bind explicitly
-# instead of re-running `fzf --zsh`: that script also binds ^I to
-# fzf-completion, which would clobber fzf-tab below. Widget functions come
-# from the eval further down; bare Alt/Ctrl pass through Ghostty/tmux
-# (README: key ownership).
-zinit ice depth=1
-zinit light jeffreytse/zsh-vi-mode
-
-# Initialize completions after loading the plugins above (per Zinit's
-# "Calling compinit" guidance; no turbo mode or cdreplay is used here, so a
-# plain call suffices). It must still run before fzf-tab (it replaces the
-# completion widget; its docs require compinit first) and before the bun/nvm
-# completion sourcing below, which call compdef/bashcompinit.
 autoload -Uz compinit
 compinit
 
@@ -45,39 +30,6 @@ compinit
 autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey -M emacs '^X^E' edit-command-line
-
-zvm_after_init_commands+=(
-  'bindkey -M viins "^R" fzf-history-widget'
-  'bindkey -M vicmd "^R" fzf-history-widget'
-  'bindkey -M viins "^T" fzf-file-widget'
-  'bindkey -M vicmd "^T" fzf-file-widget'
-  'bindkey -M viins "\ec" fzf-cd-widget'
-  'bindkey -M vicmd "\ec" fzf-cd-widget'
-  'bindkey -M viins "^P" history-search-backward'
-  'bindkey -M vicmd "^P" history-search-backward'
-  'bindkey -M viins "^N" history-search-forward'
-  'bindkey -M vicmd "^N" history-search-forward'
-  'bindkey -M viins "^X^E" edit-command-line'
-  'bindkey -M vicmd "^X^E" edit-command-line'
-  'bindkey -M vicmd "v" edit-command-line'
-)
-zvm_after_select_viins_commands+=(
-  'bindkey -M viins "^R" fzf-history-widget'
-  'bindkey -M viins "^T" fzf-file-widget'
-  'bindkey -M viins "\ec" fzf-cd-widget'
-  'bindkey -M viins "^P" history-search-backward'
-  'bindkey -M viins "^N" history-search-forward'
-  'bindkey -M viins "^X^E" edit-command-line'
-)
-zvm_after_select_vicmd_commands+=(
-  'bindkey -M vicmd "^R" fzf-history-widget'
-  'bindkey -M vicmd "^T" fzf-file-widget'
-  'bindkey -M vicmd "\ec" fzf-cd-widget'
-  'bindkey -M vicmd "^P" history-search-backward'
-  'bindkey -M vicmd "^N" history-search-forward'
-  'bindkey -M vicmd "^X^E" edit-command-line'
-  'bindkey -M vicmd "v" edit-command-line'
-)
 
 alias c='clear'
 alias reload='exec zsh'
@@ -121,9 +73,6 @@ if (( $+commands[fzf] )); then
   eval "$(fzf --zsh)" 2>/dev/null
 fi
 
-# NVM (bash_completion needs compinit/bashcompinit, already run above; loaded
-# here, with the other post-compinit integrations, so syntax-highlighting
-# below stays the last plugin and Starship the final line).
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
@@ -137,16 +86,7 @@ zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --color $realpath'
 
 # fzf-tab must load before plugins that wrap completion widgets.
 zinit light Aloxaf/fzf-tab
-
-# Fish-like autosuggestions (ghost text; vars set before loading), then
-# syntax-highlighting — the last plugin loaded (its docs: source at the very
-# end of .zshrc, after all zle -N widgets, compinit and buffer-modifying hooks).
-ZSH_AUTOSUGGEST_STRATEGY=('history' 'completion')
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 zinit light zsh-users/zsh-autosuggestions
-
 zinit light zsh-users/zsh-syntax-highlighting
 
-# Prompt: Starship (config: ~/.config/starship.toml). Its docs put the init at
-# the very end of .zshrc; after vi-mode (above) so it sees the final keymaps.
 eval "$(starship init zsh)"
