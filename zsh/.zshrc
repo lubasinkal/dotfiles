@@ -6,12 +6,9 @@ if [[ ! -d "$ZINIT_HOME/.git" ]]; then
 fi
 source "$ZINIT_HOME/zinit.zsh"
 
-# Completion definitions must land in fpath before compinit scans it.
+# Completion definitions must land in fpath before compinit scans it (compinit
+# runs below, after the plugins that ship definitions — see the note there).
 zinit light zsh-users/zsh-completions
-
-# Initialize completions before loading plugins.
-autoload -Uz compinit
-compinit
 
 HISTSIZE=50000
 SAVEHIST=50000
@@ -34,6 +31,14 @@ export HISTORY_IGNORE="(&|[bf]g|c|clear|history|exit|q|pwd|* --help)"
 # (README: key ownership).
 zinit ice depth=1
 zinit light jeffreytse/zsh-vi-mode
+
+# Initialize completions after loading the plugins above (per Zinit's
+# "Calling compinit" guidance; no turbo mode or cdreplay is used here, so a
+# plain call suffices). It must still run before fzf-tab (it replaces the
+# completion widget; its docs require compinit first) and before the bun/nvm
+# completion sourcing below, which call compdef/bashcompinit.
+autoload -Uz compinit
+compinit
 
 # ^X^E edits the current command line in $EDITOR (nvim, set below); in
 # vicmd plain `v` does too, matching bash vi-command (visual mode: use V).
@@ -116,6 +121,13 @@ if (( $+commands[fzf] )); then
   eval "$(fzf --zsh)" 2>/dev/null
 fi
 
+# NVM (bash_completion needs compinit/bashcompinit, already run above; loaded
+# here, with the other post-compinit integrations, so syntax-highlighting
+# below stays the last plugin and Starship the final line).
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
 # Completion matching and colors.
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 zstyle ':completion:*' menu no
@@ -126,16 +138,15 @@ zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --color $realpath'
 # fzf-tab must load before plugins that wrap completion widgets.
 zinit light Aloxaf/fzf-tab
 
-# Fish-like autosuggestions (ghost text), then syntax highlighting last.
-zinit light zsh-users/zsh-autosuggestions
+# Fish-like autosuggestions (ghost text; vars set before loading), then
+# syntax-highlighting — the last plugin loaded (its docs: source at the very
+# end of .zshrc, after all zle -N widgets, compinit and buffer-modifying hooks).
 ZSH_AUTOSUGGEST_STRATEGY=('history' 'completion')
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
+zinit light zsh-users/zsh-autosuggestions
 
 zinit light zsh-users/zsh-syntax-highlighting
 
-# Prompt: Starship (config: ~/.config/starship.toml). Keep last so it wraps the final keymap/hooks.
+# Prompt: Starship (config: ~/.config/starship.toml). Its docs put the init at
+# the very end of .zshrc; after vi-mode (above) so it sees the final keymaps.
 eval "$(starship init zsh)"
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
