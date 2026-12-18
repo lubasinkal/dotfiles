@@ -26,13 +26,21 @@ setopt no_beep
 export HISTORY_IGNORE="(&|[bf]g|c|clear|history|exit|q|pwd|* --help)"
 
 # Vim operators and text objects. The plugin initializes on the first prompt
-# and rewrites viins/vicmd, so restore the fzf and history-search bindings
-# after it takes over — and on every mode switch. Bind explicitly instead of
-# re-running `fzf --zsh`: that script also binds ^I to fzf-completion, which
-# would clobber fzf-tab below. Widget functions come from the eval further
-# down; bare Alt/Ctrl pass through Ghostty/tmux (README: key ownership).
+# and rewrites viins/vicmd, so restore the fzf, history-search and ^X^E
+# bindings after it takes over — and on every mode switch. Bind explicitly
+# instead of re-running `fzf --zsh`: that script also binds ^I to
+# fzf-completion, which would clobber fzf-tab below. Widget functions come
+# from the eval further down; bare Alt/Ctrl pass through Ghostty/tmux
+# (README: key ownership).
 zinit ice depth=1
 zinit light jeffreytse/zsh-vi-mode
+
+# ^X^E edits the current command line in $EDITOR (nvim, set below); in
+# vicmd plain `v` does too, matching bash vi-command (visual mode: use V).
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey -M emacs '^X^E' edit-command-line
+
 zvm_after_init_commands+=(
   'bindkey -M viins "^R" fzf-history-widget'
   'bindkey -M vicmd "^R" fzf-history-widget'
@@ -44,6 +52,9 @@ zvm_after_init_commands+=(
   'bindkey -M vicmd "^P" history-search-backward'
   'bindkey -M viins "^N" history-search-forward'
   'bindkey -M vicmd "^N" history-search-forward'
+  'bindkey -M viins "^X^E" edit-command-line'
+  'bindkey -M vicmd "^X^E" edit-command-line'
+  'bindkey -M vicmd "v" edit-command-line'
 )
 zvm_after_select_viins_commands+=(
   'bindkey -M viins "^R" fzf-history-widget'
@@ -51,6 +62,7 @@ zvm_after_select_viins_commands+=(
   'bindkey -M viins "\ec" fzf-cd-widget'
   'bindkey -M viins "^P" history-search-backward'
   'bindkey -M viins "^N" history-search-forward'
+  'bindkey -M viins "^X^E" edit-command-line'
 )
 zvm_after_select_vicmd_commands+=(
   'bindkey -M vicmd "^R" fzf-history-widget'
@@ -58,6 +70,8 @@ zvm_after_select_vicmd_commands+=(
   'bindkey -M vicmd "\ec" fzf-cd-widget'
   'bindkey -M vicmd "^P" history-search-backward'
   'bindkey -M vicmd "^N" history-search-forward'
+  'bindkey -M vicmd "^X^E" edit-command-line'
+  'bindkey -M vicmd "v" edit-command-line'
 )
 
 alias c='clear'

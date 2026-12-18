@@ -25,6 +25,11 @@ bind -m vi-command '"\C-p":history-search-backward'
 bind -m vi-command '"\C-n":history-search-forward'
 bind -m emacs-standard '"\C-p":history-search-backward'
 bind -m emacs-standard '"\C-n":history-search-forward'
+# ^X^E edits the current line in $EDITOR (emacs-standard has it by default;
+# vi-insert/vi-command do not, hence explicit binds for parity with zsh).
+bind -m emacs-standard '"\C-x\C-e":edit-and-execute-command'
+bind -m vi-insert  '"\C-x\C-e":edit-and-execute-command'
+bind -m vi-command '"\C-x\C-e":edit-and-execute-command'
 bind 'set completion-ignore-case on'
 bind 'set show-all-if-ambiguous on'
 bind 'set colored-stats on'
